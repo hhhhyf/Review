@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 周学习材料 · 用户态与内核态 · Windows 系统与安全开发学习计划</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mut:light-dark(#5c5750,#a7a097);--pap:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3530);--acc:#c8371e;--acc2:light-dark(#c8371e,#ef6a4f);--soft:light-dark(#f4f1ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Schibsted Grotesk","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:900;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 10px;font-weight:700}
+p{margin:0 0 12px}
+a{color:var(--acc2)}
+.lead{font-size:17px;max-width:68ch;color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.meter{background:var(--pap);border:1px solid var(--rule);padding:16px 18px}
+.meter b{font-size:clamp(28px,4vw,40px);line-height:1;color:var(--acc2)}
+.bar{height:10px;background:var(--soft);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--ink);margin-top:28px}
+.rail div{padding:14px 14px 4px 0;border-right:1px solid var(--rule);padding-left:14px}
+.rail div:first-child{padding-left:0}.rail div:last-child{border-right:0}
+.rail b{display:block;font-size:17px}.rail span{font-size:14px;color:var(--mut);display:block;line-height:1.5}
+.rail em{font-style:normal;color:var(--acc2);font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--pap)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:15px}
+thead th{border-bottom:2px solid var(--ink);font-size:14px;color:var(--mut);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+.plan{margin-top:10px}
+nav.toc{display:flex;gap:6px;flex-wrap:nowrap;padding:10px max(5vw,16px);background:var(--ink);overflow-x:auto}
+nav.toc a{color:var(--bg);text-decoration:none;font-size:14px;padding:8px 12px;flex:none;border:1px solid transparent;min-height:40px;display:flex;align-items:center;gap:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--bg);outline:none}
+nav.toc a.done::after{content:"";width:7px;height:7px;background:var(--acc);border-radius:50%}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+.ch{background:var(--pap);border:1px solid var(--rule);margin:0 auto 28px;max-width:1040px;padding:clamp(20px,3.5vw,44px)}
+.ch .no{color:var(--acc2);font-weight:800;font-size:15px}
+.cv{background:var(--soft);border-left:3px solid var(--acc);padding:12px 16px;margin:14px 0;font-size:15px}
+.cv b{color:var(--acc2)}
+ul.pts{padding-left:20px;margin:0}ul.pts li{margin:6px 0}
+details{border-top:1px solid var(--rule)}details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 4px;font-weight:700;list-style:none;display:flex;gap:10px;min-height:44px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--acc2);font-weight:800;width:14px;flex:none}
+details[open] summary::before{content:"−"}
+summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ans{padding:0 4px 14px 28px;font-size:15.5px}
+.ans ul,.ans ol{padding-left:20px;margin:4px 0}
+.quiz summary{font-weight:400}.quiz summary::before{content:"?"}
+.quiz details[open] summary::before{content:"✓"}
+.code{position:relative;margin:12px 0}
+.code pre{background:#171513;color:#ece8e2;padding:16px;margin:0;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code .t{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;font-size:14px;background:var(--ink);color:var(--bg);border:0;padding:8px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mark{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink);font-weight:700;cursor:pointer;min-height:44px}
+.mark input{width:22px;height:22px;accent-color:var(--acc)}
+code{background:var(--soft);padding:1px 5px;font-size:.92em}
+.src{font-size:14px;color:var(--mut)}.src a{word-break:break-all}
+.map td:first-child{white-space:normal}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rail div{padding-left:0;border-right:0;border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}.rail{grid-template-columns:minmax(0,1fr)}.ans{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.meta span{background:var(--soft);padding:2px 10px;font-size:14px}
+.algo{border:1px solid var(--rule);padding:16px 18px;margin:16px 0;background:var(--pap)}
+.algo h4{margin:0 0 6px;font-size:17px}.algo .cx{font-size:14px;color:var(--mut);margin:8px 0 0}
+.send{background:var(--ink);color:var(--bg);padding:14px 18px;margin:18px 0 0;font-size:15px}
+.send b{color:#ef6a4f}
+.how ol{padding-left:22px;margin:6px 0}.how li{margin:6px 0}
+ol{padding-left:22px}
+.ans .code pre{font-size:13px}
+.copyrow{display:flex;justify-content:flex-end;margin-bottom:-4px}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><div>
+<h1>第 2 周 · 用户态与内核态</h1>
+<p class="lead">操作系统线的第 2 周：为什么分两种态、一次系统调用的完整过程、中断与异常。系统调用把这两种状态联系起来，也是理解后续 I/O 和权限检查的基础。这份讲义按「读一遍 → 合上 → 自己写答案 → 对照」的顺序用。</p>
+</div>
+<div class="meter"><div>本周进度</div><b id="pct">0/3</b><div class="bar"><i id="bar"></i></div></div></div>
+
+<div class="ch how" style="margin-top:28px;max-width:none">
+<h2>这一周怎么用</h2>
+<ol>
+<li><b>周一 70 分钟</b>：读第 1 节讲义，把「一次 ReadFile 的全程」按 12 步复述出来。复述时不许看讲义。</li>
+<li><b>合上讲义写自测题</b>。写不出来也要写，哪怕只写几个词。</li>
+<li><b>展开对照</b>，用另一种颜色补上漏掉的。</li>
+<li><b>周二 70 分钟</b>：读第 2 节讲义（中断与异常），同样写自测题。</li>
+<li><b>晚上导入 Anki 卡</b>，之后每天开头 5 到 10 分钟刷到期卡片。</li>
+<li><b>周日上午</b>：读第 3 节的复现清单，回听两次口述录音并对照清单自查。</li>
+</ol>
+<p>本周最容易出错的地方已经标了 ⚠️，那些都是之前口述时漏掉或说错的位置。</p>
+</div>
+
+<h2 style="margin-top:8px">本周安排</h2>
+<table class="stack plan"><thead><tr><th>哪天</th><th>学习线</th><th>主题</th><th>产出</th></tr></thead><tbody>
+<tr><td>周一 · 70 分钟</td><td>操作系统线</td><td>用户态与内核态、系统调用全过程</td><td>能不看讲义口述 12 步</td></tr>
+<tr><td>周二 · 70 分钟</td><td>操作系统线</td><td>中断与异常</td><td>能说清三者的区别</td></tr>
+<tr><td>周三 · 70 分钟</td><td>网络线</td><td>IP 与 DNS：IP、子网与 ARP、ICMP、NAT、DNS 解析顺序</td><td>能画出 DNS 与网关路径</td></tr>
+<tr><td>周四、周五 · 70 分钟</td><td>主线 · 现代 C++</td><td>右值引用与移动语义、完美转发；thread / mutex / condition_variable / atomic、内存序</td><td>按《学习计划》第 2 周</td></tr>
+<tr><td>周六</td><td>主线 · 动手</td><td>线程安全队列、线程池、线程安全单例</td><td>能编译运行的代码</td></tr>
+<tr><td>周日 上午</td><td>复现</td><td>OS 口述复现 + 汇编复现（寄存器、栈帧、x64 调用约定）</td><td>录音 + 检查清单全打勾</td></tr>
+</tbody></table>
+</div></header>
+<nav class="toc" id="toc"><a href="#d1" data-id="d1">周一 · 系统调用</a><a href="#d2" data-id="d2">周二 · 中断与异常</a><a href="#d3" data-id="d3">周日 · 复现</a></nav>
+<main class="band" id="main">
+
+<section class="ch" id="d1"><div class="no">第 1 天 · 周一</div><h2>从用户态到内核态：一次 ReadFile 的全程</h2><div class="meta"><span>操作系统线</span><span>70 分钟</span><span>13 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>10 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>35 分钟</td><td>读讲义第 1 到 12 节</td></tr><tr><td>15 分钟</td><td>合上讲义，按 12 步复述一遍并录音</td></tr><tr><td>10 分钟</td><td>写自测题答案，展开对照</td></tr></tbody></table><h3>讲义</h3>
+
+<h3 style="font-size:17px">1. 为什么要分两种态</h3>
+<p>假设没有内核态：任何程序都能执行 <code>mov cr3</code> 换页表、<code>cli</code> 关中断、直接给硬盘控制器写端口。那么进程隔离就是假的——一个记事本可以读别的进程的内存，可以让整台机器卡死。</p>
+<p>所以 CPU 从硬件层面提供<b>特权级</b>，Windows 只用两档：</p>
+<table><thead><tr><th></th><th>内核态 Ring 0</th><th>用户态 Ring 3</th></tr></thead><tbody>
+<tr><td>谁在跑</td><td>内核、驱动</td><td>普通程序（exe 和它加载的 DLL）</td></tr>
+<tr><td>指令</td><td>全部，含特权指令</td><td>一执行特权指令就触发异常</td></tr>
+<tr><td>内存</td><td>全部，含高半区内核空间</td><td>只有自己的用户空间</td></tr>
+</tbody></table>
+<p>三个硬件事实：<b>当前特权级记在 CS 段寄存器最低两位</b>（CPL）；<b>特权指令</b>包括 <code>mov cr3</code>、<code>cli/sti</code>、<code>wrmsr</code>、<code>invlpg</code>、<code>hlt</code>、直接 <code>in/out</code> 端口；<b>64 位 Windows</b> 低半部分约 128 TB 是各进程私有的用户空间，高半部分是内核空间，<b>所有进程共享同一份映射</b>。</p>
+<div class="cv"><b>一句话总结：</b>分两种态是为了让能破坏系统的操作只在内核里发生。靠 CPU 硬件特权级保证普通程序改不了页表、关不了中断，从而实现进程隔离和系统稳定；所有资源访问收敛到内核这一个入口，才能统一做权限检查。</div>
+<p>高半区共享这一点很重要：内核地址在任何一个进程里都"有效"，所以内核拿到用户传来的指针时<b>必须校验</b>，否则用户传个内核地址进来，内核就会替他改内核内存——这是提权的经典路径。</p>
+
+<h3 style="font-size:17px">2. Windows 的内核是什么</h3>
+<p>内核<b>不是进程</b>，是几个 PE 文件：</p>
+<ul class="pts">
+<li><code>ntoskrnl.exe</code>：执行体（内存管理、进程线程、调度、I/O、对象管理器、安全、注册表、缓存）</li>
+<li><code>hal.dll</code>：硬件抽象层</li>
+<li>各种 <code>.sys</code> 驱动：<b>也在 Ring 0</b>，所以驱动有 bug 就蓝屏</li>
+<li><code>win32k.sys</code>：窗口与图形</li>
+</ul>
+<p>内核平时<b>借用当前线程执行</b>：你的线程执行 <code>syscall</code> 后，同一个线程切到 Ring 0 跑内核代码，跑完切回来。所以「进内核」不等于「换线程」。内核自己的后台线程没有用户态地址空间，宿主显示为 <b>PID 4 的 System 进程</b>。</p>
+<p>开机链：UEFI → <code>bootmgfw.efi</code> → <code>winload.efi</code>（加载 ntoskrnl、hal、启动型驱动）→ 内核初始化 → <code>smss.exe</code> → <code>csrss</code> / <code>wininit</code> / <code>winlogon</code> → <code>explorer</code>。</p>
+
+<h3 style="font-size:17px">3. 进入内核的三扇门</h3>
+<table><thead><tr><th></th><th>系统调用</th><th>异常</th><th>中断</th></tr></thead><tbody>
+<tr><td>谁发起</td><td>程序主动</td><td>当前指令引起</td><td>外部硬件</td></tr>
+<tr><td>时机</td><td>同步、可预测</td><td>同步、在指令边界</td><td>异步、任意指令处</td></tr>
+<tr><td>例子</td><td><code>ReadFile</code></td><td>除 0、缺页、<code>int 3</code></td><td>时钟、键盘、网卡</td></tr>
+<tr><td>入口</td><td><code>syscall</code> → MSR <code>IA32_LSTAR</code></td><td>IDT 异常向量</td><td>IDT 中断向量</td></tr>
+<tr><td>换栈</td><td><b>软件换</b>（<code>RSP</code> 不变）</td><td>CPU 自动（<code>TSS.RSP0</code>）</td><td>CPU 自动（<code>TSS.RSP0</code>）</td></tr>
+<tr><td>返回哪</td><td><code>syscall</code> 的下一条</td><td>fault 重试原指令；trap 跳下一条</td><td>被中断的那条指令</td></tr>
+</tbody></table>
+
+<h3 style="font-size:17px">4. 前置：只有三个寄存器要懂</h3>
+<table><thead><tr><th>寄存器</th><th>装什么</th></tr></thead><tbody>
+<tr><td><code>RIP</code></td><td>下一条要执行的指令地址。CPU 取指令靠它，改它等于控制流程</td></tr>
+<tr><td><code>RSP</code></td><td>栈顶地址。栈向下增长</td></tr>
+<tr><td><code>RFLAGS</code></td><td>一堆开关和标志，每位一个含义。和这里相关的两位：<code>IF</code>（是否响应硬件中断）、<code>ZF</code>（上次比较结果是否为 0）</td></tr>
+</tbody></table>
+<p><code>RAX</code> 按宽度有三种写法：<code>RAX</code>（64 位）、<code>EAX</code>（低 32 位）、<code>AX</code>（低 16 位）。系统调用号放在 <code>EAX</code> 里。</p>
+<p>另外两类寄存器需要知道名字：<b>通用寄存器</b>（<code>RAX</code>、<code>RCX</code>、<code>RDX</code> 等，有名字，程序用 <code>mov</code> 直接读写）；<b>MSR</b>（CPU 内部的配置寄存器，<b>没有名字只有编号</b>，只能用 <code>rdmsr</code> / <code>wrmsr</code> 访问，后者的特权指令用户态执行不了）。和系统调用有关的一格是 <code>IA32_LSTAR</code>（编号 <code>0xC0000082</code>），里面存内核入口函数的地址。</p>
+<div class="cv"><b>MSR 只记一句：</b>执行 <code>syscall</code> 后 <code>RIP</code> 跳到哪个地址，是内核启动时写进 MSR <code>IA32_LSTAR</code> 的，用户程序改不了。</div>
+
+<h3 style="font-size:17px">5. 场景</h3>
+<div class="code"><pre><code>char buf[4];
+DWORD n = 0;
+BOOL ok = ReadFile(file, buf, 4, &n, nullptr);</code></pre></div>
+<p><code>file</code> = 读哪个对象（已打开、有读权限的句柄），<code>buf</code> = 数据放哪，<code>4</code> = 最多读几字节，<code>&n</code> = 实际读了几字节，<code>nullptr</code> = 同步。</p>
+
+<h3 style="font-size:17px">6. 第 1 步到第 3 步：用户态的三层转发</h3>
+<p><code>ReadFile</code> 不在你的 exe 里，在 <code>kernel32.dll</code>（进程启动时就被映射进你的地址空间）→ 转 <code>kernelbase.dll</code> → 转 <code>ntdll.dll</code> 的 <code>NtReadFile</code>。三层都是 Ring 3 的普通代码，可以单步进、可以 Hook。</p>
+<p><code>ntdll!NtReadFile</code> 是几行汇编桩（Win10 x64 大致长这样）：</p>
+<div class="code"><pre><code>mov  r10, rcx        ; 第 1 个参数先挪到 r10，因为 syscall 要用 rcx 存返回地址
+mov  eax, 55h        ; 系统调用号（示例值，随版本变，不能硬编码）
+syscall              ; 进内核
+ret</code></pre></div>
+<p><b>系统调用号是「业务号」</b>：说明「我要做读这个动作」，不说明「读哪个文件」，也不是函数地址。它是 Windows 在编译时给每个系统调用排的序号，就是一个整数下标；<code>ntdll</code> 负责填，内核负责用它查表。两边必须一致，所以 Windows 更新时 <code>ntdll.dll</code> 和 <code>ntoskrnl.exe</code> 总是一起换。</p>
+<table><thead><tr><th>东西</th><th>回答的问题</th></tr></thead><tbody>
+<tr><td>系统调用号</td><td>要<b>做什么</b>（哪种操作）。读 A 文件和读 B 文件编号相同</td></tr>
+<tr><td>句柄 <code>file</code></td><td>对<b>谁</b>做（哪个文件）。同一个文件读和写，句柄相同、编号不同</td></tr>
+</tbody></table>
+
+<h3 style="font-size:17px">7. 第 4 步：CPU 执行 syscall 时硬件干了什么</h3>
+<p>这五件事由 CPU 在一条指令里完成，和 Windows 代码无关：</p>
+<ol>
+<li><code>RCX</code> ← 下一条指令的地址（返回地址）</li>
+<li><code>R11</code> ← 当前 <code>RFLAGS</code>（完整快照，返回时用 <code>sysret</code> 从它恢复）</li>
+<li><code>RIP</code> ← <code>IA32_LSTAR</code> 里存的地址，即 <code>KiSystemCall64</code>（内核里那个「系统调用总入口」函数，名字只是名字）</li>
+<li><code>CS</code>/<code>SS</code> 换成内核的选择子，<b>CPL 变 0</b>——内核态是从这一刻开始的，不是之后</li>
+<li><code>RFLAGS</code> 里 <code>IA32_FMASK</code> 指定的位被清 0，其中最关键的是 <code>IF</code>（<b>进内核先关中断</b>）</li>
+</ol>
+<p><b>关键：<code>RSP</code> 不变，<code>CR3</code> 也不变。</b>CPU 完全不读 <code>EAX</code>，对它来说读文件和写文件走的是同一条门。</p>
+<p>为什么必须清 <code>IF</code>：这一刻 <code>RSP</code> 还指着用户栈，硬件中断若在此时发生，CPU 会在还没保存现场、还没换栈的窗口里压栈。清掉就先把窗口关死，等内核换好栈、存好现场再自己开。</p>
+<div class="cv"><b>为什么要提前存 RFLAGS 到 R11：</b>因为 <code>syscall</code> 会改 <code>RFLAGS</code>（清那些位），返回时却必须恢复成用户态原来的值，否则用户程序的中断开关和比较结果全乱。<code>R11</code> 只是 Intel 指定的暂存位置。<b>这条指令的输入输出寄存器是手册写死的，不许程序员选</b>，<code>rdmsr</code> 同理。</div>
+
+<h3 style="font-size:17px">8. 第 5、6 步：swapgs 与换栈</h3>
+<p>内核入口第一件事是 <code>swapgs</code>。<code>GS</code> 是段寄存器之一（64 位下只剩 <code>FS</code> 和 <code>GS</code> 还有用），它提供的是一个<b>基址</b>，访问方式是 <code>gs:[偏移]</code>，等于「GS 基址 + 偏移」这个地址。</p>
+<table><thead><tr><th>状态</th><th>GS 基址指向</th></tr></thead><tbody>
+<tr><td>用户态</td><td><code>TEB</code>（线程环境块，用户的线程数据）</td></tr>
+<tr><td>内核态</td><td><code>KPCR</code>（这个 CPU 核心的控制块）</td></tr>
+</tbody></table>
+<p><code>swapgs</code> 就是把当前的 <code>GS</code> 基址和备份值 <code>IA32_KERNEL_GS_BASE</code> 交换，一条指令立即生效。<b>它不换栈</b>，只是让内核能查到「当前是哪个核、当前线程是谁」，因为多核机器上每个核同时在跑不同线程，这份信息必须是 per-CPU 的，不能是全系统共享的一份。</p>
+<p>然后才是换栈：</p>
+<div class="code"><pre><code>        ; 顺着 GS 查：KPCR → 当前线程 KTHREAD → 这个线程的内核栈栈顶
+mov  rsp, &lt;当前线程内核栈栈顶&gt;</code></pre></div>
+<p>每个线程有一个用户栈 + 一个内核栈。为什么要换：用户栈由用户完全控制，可以指向任何地方；内核不能把自己的局部变量和返回现场放在用户可写、可篡改的内存上。</p>
+
+<h3 style="font-size:17px">9. 第 7 步：存现场</h3>
+<p>在内核栈上开一块固定布局的区域（<code>KTRAP_FRAME</code>），把用户态状态逐项写进去：所有通用寄存器、<code>RIP</code>、<code>CS</code>、<code>RFLAGS</code>、用户 <code>RSP</code>、<code>SS</code>。返回时按同样布局逐项读回来。</p>
+<p>为什么要存全：内核代码自己也要用这些寄存器，会用掉、会覆盖；不先存，回来时你的程序看到的就是内核留下的垃圾值。而且<b>编号就在 EAX 里，随时会被覆盖</b>，所以内核是<b>先把寄存器存进 <code>KTRAP_FRAME</code>，再从存下的副本里读编号去查表</b>。</p>
+<div class="cv"><b>为什么查表不能放在最前面：</b>查表之后立刻要跳去执行内核函数，而调用函数要 <code>call</code>、要压返回地址、要分配局部变量。如果这时 <code>RSP</code> 还指着用户栈——用户能改那块内存（篡改返回地址）、或把它设成无效地址（内核一 <code>push</code> 就缺页，此时没有可用内核栈，蓝屏）、或设成内核地址（内核往任意内核地址写，提权）。所以<b>换栈、存现场是「能不能跳」的前提</b>。</div>
+
+<h3 style="font-size:17px">10. 第 8 步：编号查 SSDT</h3>
+<p><code>SSDT</code> = System Service Descriptor Table，系统服务描述符表，在 <code>ntoskrnl.exe</code> 的<b>只读数据段</b>（不是代码段，里面放的是数据）。它就是一个<b>数组</b>：</p>
+<div class="code"><pre><code>下标（系统调用号）        内容
+   0x05              →  NtReadFile 的地址
+   0x06              →  NtWriteFile 的地址
+   ...               （几百项）</code></pre></div>
+<p>查表就是一次数组索引：<code>表基址 + 编号 * 4</code> 取出偏移，加表基址得到函数地址，然后跳过去。没有任何「按名字搜索」的动作——<b>运行时内存里没有函数名</b>，名字只在 PE 导出表和 .pdb 符号文件里。这就是它快的原因。</p>
+<div class="cv"><b>分清两个地址：</b>大门（<code>KiSystemCall64</code>）全系统只有一个，地址在 MSR 里，一次开机期间不变（重启后因 KASLR 改变）；功能函数（<code>NtReadFile</code> 等）几百个，地址靠查表得到。</div>
+<p>安全方向的延伸：早年杀软直接改这张表里的地址劫持系统调用（SSDT Hook），后来 Windows 加 PatchGuard 定期校验这张表，改了就蓝屏，于是改成在 <code>ntdll</code> 做 inline hook。</p>
+
+<h3 style="font-size:17px">11. 第 9、10 步：验参、干活</h3>
+<p>进到 <code>NtReadFile</code> 不是立刻读文件，先校验：</p>
+<ul class="pts">
+<li><code>ObReferenceObjectByHandle(Handle, FILE_READ_DATA, ...)</code>：句柄存在吗、类型对吗、有读权限吗</li>
+<li><code>ProbeForRead</code> / <code>ProbeForWrite</code>：<code>buf</code> 和 <code>&n</code> 整段是否落在用户空间内、可读写吗</li>
+<li>判断依据是线程的 <code>PreviousMode</code>：用户态发起的请求才需要探测；内核自己调 <code>Zw*</code> 时通常跳过探测（这也是驱动里混用 <code>Zw</code> / <code>Nt</code> 出漏洞的原因）</li>
+</ul>
+<p><b>去掉这些检查的后果</b>：用户传内核地址，内核以 Ring 0 权限写入，等于任意内核内存写，可以直接提权。</p>
+<p>然后是真正的读取：I/O 管理器构造 IRP，先走文件缓存（<code>CcCopyRead</code>），<b>命中就直接从内存拷到 <code>buf</code>，不访问磁盘</b>；未命中则下发到磁盘驱动，线程进入等待（<code>KeWaitForSingleObject</code>），调度器切换去跑别的线程，磁盘中断完成后线程被唤醒，<b>从没做完的内核代码继续跑</b>，不是重新执行一遍 <code>ReadFile</code>。</p>
+<div class="cv"><b>两个独立事件，别混：</b>「进 Ring 0」——线程不变，只是 CPL 变了；「线程阻塞、CPU 去跑别的线程」——这才是线程切换（<code>CR3</code> 可能变、TLB 失效）。</div>
+
+<h3 style="font-size:17px">12. 第 11、12 步：返回</h3>
+<p><code>NtReadFile</code> 把 <code>NTSTATUS</code> 放进 <code>RAX</code> → 从 <code>KTRAP_FRAME</code> 恢复寄存器 → <code>sysret</code>（<code>RIP</code> ← <code>RCX</code>，<code>RFLAGS</code> ← <code>R11</code>，CPL 回 3）→ <code>ntdll ret</code> → <code>kernelbase</code> 把状态码转成 <code>BOOL</code> 并 <code>SetLastError</code> → <code>kernel32</code> → 你的代码。</p>
+<div class="code"><pre><code>BOOL ok = ReadFile(file, buf, 4, &amp;n, nullptr);
+// ok  : 调用状态（TRUE/FALSE），不是数据
+// n   : 实际读到的字节数
+// buf : 数据本身在这里</code></pre></div>
+<p>全程变化与不变：</p>
+<table><thead><tr><th>项</th><th>是否变化</th></tr></thead><tbody>
+<tr><td>CPL</td><td>3 → 0 → 3</td></tr>
+<tr><td><code>RIP</code> / <code>RSP</code></td><td>用户代码 ←→ 内核入口；用户栈 ←→ 内核栈</td></tr>
+<tr><td><code>RAX</code></td><td>系统调用号 → <code>NTSTATUS</code></td></tr>
+<tr><td><code>CR3</code>、线程</td><td><b>不变</b>（KVA Shadow 启用时才会切页表）</td></tr>
+</tbody></table>
+<p>不换页表 → TLB 不必刷新 → 这就是系统调用比进程切换便宜的原因。</p>
+
+<h3 style="font-size:17px">13. 30 秒口述稿（背这一段）</h3>
+<div class="cv">用户程序调用 <code>ReadFile</code>，进 <code>kernel32 → kernelbase → ntdll</code> 的 <code>NtReadFile</code>；ntdll 把系统调用号放进 <code>EAX</code>，执行 <code>syscall</code>。CPU 把返回地址存进 <code>RCX</code>、标志存进 <code>R11</code>，<code>RIP</code> 跳到内核预先写在 <code>IA32_LSTAR</code> 里的入口，特权级切到 Ring 0，并按 FMASK 清掉中断标志。<b><code>syscall</code> 不换栈</b>，所以内核入口先 <code>swapgs</code>、换到当前线程的内核栈、把用户寄存器存成 <code>KTRAP_FRAME</code>；然后拿 <code>EAX</code> 里的编号查 <code>SSDT</code> 找到内核 <code>NtReadFile</code>，校验句柄权限和用户缓冲区指针；再走 I/O 管理器，命中文件缓存就直接拷贝，否则下发磁盘驱动并阻塞该线程。完成后 <code>NTSTATUS</code> 放 <code>RAX</code>，<code>sysret</code> 回 Ring 3。全程<b>没换线程、通常也没换页表</b>，所以比进程切换便宜。</div>
+<p><b>四个必答词：编号 → 换栈 → 存现场 → 查表 → 验参。</b></p>
+<div class="cv"><b>五个常见错误：</b>①说 <code>syscall</code> 直接跳到 <code>NtReadFile</code>（错，先到统一入口再查表）②漏掉换内核栈和「为什么不能用用户栈」③漏掉参数校验 ④说「一定不切页表」（KVA Shadow 例外）⑤把「切特权级」和「切线程」混为一谈。</div>
+
+<h3>自测题（合上讲义，先写答案再展开）</h3>
+<div class="quiz">
+<details><summary>为什么要分用户态和内核态？靠什么硬件机制保证？</summary><div class="ans">让能破坏系统的操作（改页表、关中断、直接访问硬件、访问别的进程和内核内存）只在内核里发生。靠 CPU 硬件特权级：当前特权级记在 CS 最低两位（CPL），用户态执行特权指令会触发异常，改不了页表也就无法破坏进程隔离。</div></details>
+<details><summary><code>syscall</code> 指令执行时，CPU 做了哪五件事？</summary><div class="ans">RCX ← 返回地址；R11 ← RFLAGS；RIP ← IA32_LSTAR 里的地址；CS/SS 换成内核选择子、CPL 变 0；按 IA32_FMASK 清掉部分标志位（含 IF）。<b>RSP 和 CR3 不变。</b></div></details>
+<details><summary>为什么 <code>syscall</code> 之后必须换栈？不换会怎样？</summary><div class="ans">RSP 还指向用户栈，而用户能改那块内存，也可以把它设成无效地址或内核地址。不换的话：返回地址可被篡改；一 push 就缺页（此时没有可用内核栈，蓝屏）；或内核往攻击者指定的内核地址写数据（提权）。</div></details>
+<details><summary><code>swapgs</code> 做了什么？它换的是栈吗？</summary><div class="ans">把 GS 基址与 IA32_KERNEL_GS_BASE 交换一次，使用户态指向 TEB 变成内核态指向 KPCR。不是换栈：换栈是之后用 KPCR → 当前线程 → 内核栈顶，执行 <code>mov rsp, ...</code> 完成的。</div></details>
+<details><summary>系统调用号和句柄分别回答什么问题？换成读另一个文件，哪个变？</summary><div class="ans">编号回答「做什么操作」（是数组下标，Windows 编译时定，ntdll 填、内核查表用）；句柄回答「对哪个对象」。读另一个文件：编号不变、句柄变。</div></details>
+<details><summary>SSDT 是什么？下标和内容分别是什么？在哪一段？</summary><div class="ans">系统服务描述符表，在 ntoskrnl 的只读数据段。下标是系统调用号，内容是内核处理函数地址（x64 上是相对表基址的 32 位偏移）。运行时内存里没有函数名，只有地址。</div></details>
+<details><summary>内核为什么必须校验用户传入的指针？去掉会怎样？</summary><div class="ans">因为内核空间在所有进程里都映射着，用户可以把内核地址当缓冲区传进去。不校验的话内核就以 Ring 0 权限往内核心存写数据，等于任意内核内存写，可以直接提权。校验手段是 ProbeForRead/ProbeForWrite 加句柄校验。</div></details>
+<details><summary>为什么查表必须放在换栈、存现场之后？</summary><div class="ans">查表之后立刻要调用内核函数，而调用要压返回地址、分配局部变量。没有可信的栈（RSP 还是用户栈）时做函数调用是不安全的；另外编号在 EAX 里随时会被覆盖，必须先随其他寄存器一起存进 KTRAP_FRAME，再从副本里读出来查表。</div></details>
+<details><summary>为什么系统调用比进程切换便宜？</summary><div class="ans">只切特权级，不换线程，通常也不换页表（CR3 不变），所以 TLB 不用刷新、缓存命中率不下降，一次大约微秒级。进程切换要换页表，TLB 失效。</div></details>
+<details><summary>调用阻塞式 ReadFile 等磁盘时，CPU 在干什么？</summary><div class="ans">线程在内核里进入等待（KeWaitForSingleObject），调度器把 CPU 让给别的线程执行，CPU 不空转。磁盘中断完成后再唤醒该线程，从没做完的内核代码继续跑，不是重新执行一遍 ReadFile。</div></details>
+</div>
+<div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第2周-d1-周一.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d1"> 今天的内容已完成（能不看讲义口述 12 步）</label></section>
+
+<section class="ch" id="d2"><div class="no">第 2 天 · 周二</div><h2>中断与异常</h2><div class="meta"><span>操作系统线</span><span>70 分钟</span><span>13 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>10 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>30 分钟</td><td>读讲义第 1 到 5 节</td></tr><tr><td>10 分钟</td><td>合上讲义口述「中断和系统调用的区别」</td></tr><tr><td>20 分钟</td><td>写自测题答案，展开对照</td></tr></tbody></table><h3>讲义</h3>
+
+<h3 style="font-size:17px">1. 为什么会有中断</h3>
+<p>CPU 执行指令是一条接一条的，它自己不知道外面发生了什么。但外面一直在发生事情：网卡收到包、你敲了键盘、磁盘读完数据、定时器数到点。</p>
+<p>这些设备比 CPU 慢几个数量级（CPU 一个周期纳秒级，磁盘毫秒级）。如果让 CPU 主动去问「你好了吗」，可能问一百万次才等到一次「好了」，CPU 全浪费在轮询上。所以方向反过来：<b>设备好了主动通知 CPU</b>，这个通知就是中断。</p>
+
+<h3 style="font-size:17px">2. 中断的机制</h3>
+<p>每个设备（或每类设备）连一根信号线，叫 IRQ，需要 CPU 注意时把线拉高。CPU 在每条指令执行完之后检查，发现信号就做这一套动作：</p>
+<ol>
+<li>暂停当前程序</li>
+<li>把现场压栈：<code>RIP</code>（被打断的那条指令）、<code>CS</code>、<code>RFLAGS</code>、<code>RSP</code>、<code>SS</code>。<b>如果之前在 Ring 3，CPU 用 <code>TSS.RSP0</code> 自动换到内核栈</b></li>
+<li>从设备拿到<b>中断向量号</b>（一个数字，键盘是 1）</li>
+<li>用这个数字查 <code>IDT</code>（中断描述符表，每 CPU 一份，内核开机时填好），取出处理函数地址</li>
+<li>跳到处理函数执行（这时在 Ring 0）</li>
+<li>执行 <code>iret</code>，恢复现场，<code>RIP</code> 回到被打断的那条指令</li>
+</ol>
+<p><b>被打断的程序完全察觉不到。</b>它在第 100 行和第 101 行之间被打断过，自己不知道。</p>
+<p>例子：你的程序在循环做加法，你按了一个键。键盘控制器发 IRQ → CPU 执行完当前那条加法指令后响应 → 压栈、查 IDT、跳到键盘驱动 → 驱动从控制器端口读扫描码放进系统缓冲区、唤醒等待输入的线程 → <code>iret</code> 返回，加法循环继续。你的程序没写任何代码。</p>
+<p>两个性质要记住：<b>异步</b>（任意两条指令之间，和当前程序无关）、<b>处理函数里不能等、不能阻塞</b>，所以重的活留到后面（DPC）再做。</p>
+
+<h3 style="font-size:17px">3. 中断和系统调用的区别</h3>
+<table><thead><tr><th></th><th><code>syscall</code></th><th>设备中断</th></tr></thead><tbody>
+<tr><td>谁触发</td><td>程序执行 <code>syscall</code> 指令</td><td>硬件设备拉 IRQ 线</td></tr>
+<tr><td>时机</td><td>你自己决定</td><td>任意两条指令之间，不可预测</td></tr>
+<tr><td>换栈</td><td><b>CPU 不换</b>，软件换</td><td><b>CPU 自动换</b>（<code>TSS.RSP0</code>）</td></tr>
+<tr><td>入口地址</td><td>MSR <code>IA32_LSTAR</code></td><td><code>IDT[向量号]</code></td></tr>
+<tr><td>目的</td><td>我要请求内核做件事</td><td>设备通知内核有事要处理</td></tr>
+<tr><td>被打断的程序</td><td>知道（函数会返回）</td><td>不知道</td></tr>
+</tbody></table>
+<div class="cv"><b>最容易记错的是换栈那一行：</b><code>syscall</code> 用软件换，中断是硬件换。因为 <code>syscall</code> 的语义由 Intel 定义成「不换栈」，而中断发生时 CPU 没法先跑软件代码再换栈。</div>
+
+<h3 style="font-size:17px">4. 异常是什么</h3>
+<p><b>当前那条指令执行时，由 CPU 自己产生的事件。</b>不是外部设备通知，而是「你正在执行的这条指令出了问题（或有意为之）」。</p>
+<table><thead><tr><th>事件</th><th>触发原因</th></tr></thead><tbody>
+<tr><td><code>#DE</code> 除零</td><td><code>div</code> 指令除数为 0</td></tr>
+<tr><td><code>#PF</code> 缺页</td><td>访问的地址没有映射到物理内存</td></tr>
+<tr><td><code>#BP</code> 断点</td><td>执行到 <code>int 3</code> 指令（调试器下断点就是它）</td></tr>
+<tr><td><code>#GP</code> 通用保护</td><td>用户态执行特权指令、越权访问</td></tr>
+<tr><td><code>#UD</code> 非法指令</td><td>执行了 CPU 不认识的指令编码</td></tr>
+</tbody></table>
+<p>进入内核的机制和中断<b>是同一套</b>：都查 <code>IDT</code>，都由 CPU 用 <code>TSS.RSP0</code> 自动换栈，都压入 <code>SS/RSP/RFLAGS/CS/RIP</code>。差别只在触发源。</p>
+
+<h3 style="font-size:17px">5. 三类异常：区别在「返回哪」</h3>
+<table><thead><tr><th>类型</th><th>处理完 <code>RIP</code> 回到哪</th><th>例子</th></tr></thead><tbody>
+<tr><td>故障 Fault</td><td><b>回到出错的那条指令，重试一遍</b></td><td>缺页、除 0</td></tr>
+<tr><td>陷阱 Trap</td><td><b>回到下一条指令</b></td><td><code>int 3</code> 断点、单步调试</td></tr>
+<tr><td>中止 Abort</td><td>不返回，进程或系统终止</td><td>双重错误、硬件错误</td></tr>
+</tbody></table>
+<p><b>缺页（Fault）</b>：你访问的页面被换到磁盘上了。内核从磁盘读回、补齐页表，然后<b>回到原来那条指令重新执行</b>。这次地址有效，指令正常完成，程序完全不知道出过事。</p>
+<p><b>断点（Trap）</b>：执行到 <code>int 3</code>，调试器接管。处理完时这条指令<b>已经完成</b>，再执行一次就死循环，所以跳到<b>下一条</b>。</p>
+<div class="cv"><b>判断标准：</b>这条指令有没有产生副作用。没有 → 可以重试（Fault）；有 → 只能跳过（Trap）。</div>
+<p>Windows 上，用户态异常先交给 <b>SEH</b>（<code>__try/__except</code>，C++ 的 <code>try/catch</code> 底层也是它）和 <b>VEH</b>（<code>AddVectoredExceptionHandler</code>，更早拿到异常）。<b>都没人处理</b> → 内核终止进程 → <code>0xC0000005</code>。</p>
+
+<h3 style="font-size:17px">6. 为什么崩溃几乎都是 0xC0000005</h3>
+<p><code>0xC0000005</code> 是 <code>STATUS_ACCESS_VIOLATION</code>（访问冲突）：程序访问非法地址 → CPU 报 <code>#PF</code> → 内核发现这个地址<b>无法修复</b> → 终止进程。</p>
+<p>它最常见是因为<b>内存访问无处不在</b>：每一次 <code>-&gt;</code>、<code>[]</code>、传指针，指针坏了就是一次访问冲突。对比其他异常码：</p>
+<table><thead><tr><th>错误码</th><th>含义</th><th>触发条件</th></tr></thead><tbody>
+<tr><td><code>0xC0000005</code></td><td>访问冲突</td><td>任何坏指针</td></tr>
+<tr><td><code>0xC0000094</code></td><td>整数除零</td><td>除数为 0</td></tr>
+<tr><td><code>0xC00000FD</code></td><td>栈溢出</td><td>递归过深、局部变量过大</td></tr>
+<tr><td><code>0xC0000374</code></td><td>堆损坏</td><td>堆内存被写坏</td></tr>
+</tbody></table>
+<p>崩溃时还会记录<b>访问类型</b>：<code>0</code> = 读、<code>1</code> = 写、<code>8</code> = 执行。<code>8</code> 表示程序试图执行一段被标记为数据的内存，通常是函数指针被写坏、缓冲区溢出让 <code>RIP</code> 跳进数据区，或者 exploit 尝试执行 shellcode 被 DEP 拦下——这是安全方向的核心场景。</p>
+<p><b>常见误解</b>：<code>0xC0000005</code> 不等于空指针。任何非法地址都算，野指针、重复释放、越界访问同样可能走到这里。</p>
+
+<h3 style="font-size:17px">7. 延伸思考</h3>
+<details><summary>访问非法地址时，崩溃发生在用户态还是内核态？</summary><div class="ans">查表和处理在内核态（<code>#PF</code> 是 CPU 产生的异常，先进内核），但内核判断这个地址不在进程的有效映射里、无法修复之后，把异常反射回用户态交给进程；进程没有处理才终止。所以严格说是「内核发现、用户态进程死亡」。</div></details>
+<details><summary>内核态自己访问非法地址会怎样？</summary><div class="ans">不会终止某个进程，而是<b>蓝屏</b>，对应 BugCheck <code>0x50</code>（PAGE_FAULT_IN_NONPAGED_AREA）或 <code>0x1A</code>（MEMORY_MANAGEMENT）。这就是驱动有 bug 会蓝屏的原因——它在 Ring 0 里用了坏指针。</div></details>
+<details><summary>野指针和空指针的区别？</summary><div class="ans">空指针是值为 0 的指针，访问它必然崩（0 地址永远不映射）。野指针指向已释放或未初始化的内存，<b>访问它不一定立刻崩</b>——那块内存可能还被映射着，只是内容已经不可信。所以野指针更危险：可能悄悄返回错误数据，几百行之后才炸，或者根本不炸。</div></details>
+<details><summary>为什么有时候访问非法地址不崩？</summary><div class="ans">三个原因：编译器优化把那次访问删掉了；那块内存其实被映射着（分配是按 4KB 整页，越界几个字节还在页内）；地址属于你的进程、只是内容不对（野指针的典型情况）。</div></details>
+<details><summary>Linux 上对应什么？</summary><div class="ans">同一个事件（CPU 的 <code>#PF</code>），Linux 用信号 <code>SIGSEGV</code> 表示，Windows 用异常码表示。机制层面（缺页 → 内核判断能否修复）完全一样。</div></details>
+
+<h3 style="font-size:17px">8. 和安全的关系（后面几周会用到）</h3>
+<ul class="pts">
+<li><b>调试器断点</b>：往代码里写一个 <code>0xCC</code>（<code>int 3</code>），异常交给调试器</li>
+<li><b>反调试</b>：检测代码里有没有 <code>0xCC</code>、有没有硬件断点（<code>DR0</code>–<code>DR3</code>）</li>
+<li><b>VEH Hook</b>：保护壳或恶意程序注册 VEH，抢在系统之前捕获异常</li>
+<li><b>直接系统调用</b>：绕过 <code>ntdll</code>，自己写 <code>mov eax, 编号; syscall</code>，跳过安全软件在 ntdll 上的用户态 Hook</li>
+<li><b>缺页利用</b>：控制内存权限让访问触发 <code>#PF</code>，观察行为差异（第 6、7 周学内存时展开）</li>
+</ul>
+
+<h3>自测题（合上讲义，先写答案再展开）</h3>
+<div class="quiz">
+<details><summary>中断是什么？为什么需要它？</summary><div class="ans">外部设备通知 CPU「有事要处理」的信号（IRQ）。设备比 CPU 慢几个数量级，轮询会浪费大量 CPU 时间，所以反过来让设备主动通知。</div></details>
+<details><summary>说出一台设备中断发生后，CPU 和内核算做的 6 步。</summary><div class="ans">①暂停当前程序 ②压栈保存现场（RIP/CS/RFLAGS/RSP/SS），从用户态进入时用 TSS.RSP0 自动换到内核栈 ③拿到中断向量号 ④查 IDT 取处理函数地址 ⑤跳到处理函数（Ring 0）执行 ⑥iret 恢复现场，回到被打断的那条指令。</div></details>
+<details><summary>中断和系统调用最主要的两个不同点？</summary><div class="ans">触发源和时机不同：中断由硬件异步触发、和当前程序无关；系统调用由程序主动执行 syscall。换栈方式不同：中断由硬件自动用 TSS.RSP0 换栈，syscall 的 CPU 行为不换栈，由内核软件换。</div></details>
+<details><summary>异常和中断的关系？</summary><div class="ans">进入内核的机制相同（都查 IDT、都由 CPU 自动换栈），区别只在触发源：中断来自外部设备，异常由当前指令执行引起（除 0、缺页、断点、特权指令）。</div></details>
+<details><summary>Fault 和 Trap 的区别？各举一例。</summary><div class="ans">Fault 处理完回到出错的那条指令重试（缺页：补好页表后重新执行那次访问）；Trap 处理完跳到下一条（int 3 断点：指令已完成，重试会死循环）。判断标准是指令有没有产生副作用。</div></details>
+<details><summary>0xC0000005 是什么？为什么最常见？</summary><div class="ans">STATUS_ACCESS_VIOLATION，访问冲突：程序访问非法地址触发 #PF，内核判断无法修复后终止进程。因为内存访问无处不在，任何坏指针最终都表现为它。注意它不等于空指针。</div></details>
+<details><summary>崩溃信息里的访问类型 0、1、8 分别是什么？8 为什么值得注意？</summary><div class="ans">0 读、1 写、8 执行。8 表示试图执行被标记为数据的内存（DEP 拦下），常见于函数指针被写坏、缓冲区溢出让 RIP 跳进数据区，或 exploit 尝试执行 shellcode——安全方向的核心场景。</div></details>
+<details><summary>内核态访问非法地址和用户态有什么区别？</summary><div class="ans">用户态是被终止进程并记录异常码；内核态是蓝屏，BugCheck 常见 0x50（PAGE_FAULT_IN_NONPAGED_AREA）或 0x1A（MEMORY_MANAGEMENT）。</div></details>
+<details><summary>为什么野指针比空指针危险？</summary><div class="ans">空指针访问必然崩，问题立刻暴露；野指针指向已释放或未初始化的内存，那块内存可能仍被映射，访问不一定崩，会悄悄返回错误数据，故障点离 bug 点很远，甚至不崩。</div></details>
+</div>
+<div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第2周-d2-周二.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d2"> 今天的内容已完成（能说清三者的区别）</label></section>
+
+<section class="ch" id="d3"><div class="no">第 7 天 · 周日 上午</div><h2>复现：把这周的东西说出口</h2><div class="meta"><span>复现</span><span>30 分钟</span><span>不打勾不算过</span></div>
+<h3>讲义</h3>
+<p>周日上午只做一件事：<b>不看讲义，把下面三段口述录音</b>（30 秒、90 秒、异常），然后对照检查清单。</p>
+<h3 style="font-size:17px">1. 30 秒版（快速回顾）</h3>
+<div class="cv">用户程序调用 <code>ReadFile</code>，一路转到 <code>ntdll</code> 的 <code>NtReadFile</code>，把系统调用号放进 <code>EAX</code> 后执行 <code>syscall</code>。CPU 把返回地址存进 <code>RCX</code>、标志存进 <code>R11</code>，跳到 <code>IA32_LSTAR</code> 里记录的内核入口，切到 Ring 0。内核先 <code>swapgs</code>、换到当前线程的内核栈、保存现场，再用编号查 <code>SSDT</code> 找到内核 <code>NtReadFile</code>，校验句柄和用户缓冲区指针后执行。完成后结果放 <code>RAX</code>，<code>sysret</code> 回 Ring 3。全程没换线程、通常也不换页表，所以比进程切换便宜。</div>
+<h3 style="font-size:17px">2. 90 秒版（完整复述流程）</h3>
+<p>在 30 秒版基础上，按顺序补这五处：① 为什么 <code>syscall</code> 之后必须换栈（用户栈可被篡改，可指向无效或内核地址）② 为什么要存现场、为什么查表要放在存现场之后（编号在 <code>EAX</code> 里会被覆盖；调函数需要可信的栈）③ <code>SSDT</code> 是什么（只读数据段里的数组，下标是编号，内容是函数地址）④ 为什么必须验参（内核空间在每进程都映射，不验就能任意写内核内存）⑤ 阻塞式 I/O 时 CPU 在干什么（线程等待、调度器跑别的线程、完成后从内核代码继续）。</p>
+<h3 style="font-size:17px">3. 异常版（被问「中断和异常」时）</h3>
+<div class="cv">异常是 CPU 执行当前指令时发现的问题，比如除 0、访问非法地址、断点 <code>int 3</code>。它和外部中断进入内核的机制一样：都查 <code>IDT</code>、都由 CPU 自动换到内核栈。区别是故障处理完的重试位置：能重试的叫 Fault（缺页：补好页表后重新执行那条指令），不能重试的叫 Trap（<code>int 3</code> 已执行完，跳到下一条）。Windows 上用户态异常先交给 SEH 或 VEH，没人处理就终止进程，<code>0xC0000005</code> 就是缺页修不好之后的结果；如果发生在内核态，则是蓝屏。</div>
+
+<h3>检查清单</h3>
+<div class="quiz">
+<details><summary>☐ 能按顺序说出：三层转发 → 编号进 eax → syscall → swapgs → 换栈 → 存现场 → 查表 → 验参 → 干活 → sysret</summary><div class="ans">顺序错一处就算没过。特别注意 ring 切换发生在 <code>syscall</code> 那一条指令里，不是 swapgs 之后。</div></details>
+<details><summary>☐ 能说清「为什么不能用用户栈」「为什么查表不能放最前面」</summary><div class="ans">两个问题都在考同一个前提：内核在执行任何 C 代码之前，必须先站在可信的栈上，并且编号已经存好。答不出来回看第 9 节的灰框。</div></details>
+<details><summary>☐ 能说清「中断和系统调用的两个不同点」</summary><div class="ans">触发源与时机；换栈方式（硬件自动 vs 软件）。</div></details>
+<details><summary>☐ 能说清 Fault 和 Trap 的差别并各举一例</summary><div class="ans">重试原指令 vs 跳下一条；缺页 vs int 3 断点。</div></details>
+<details><summary>☐ 能说出 0xC0000005 的含义、为什么最常见、访问类型 8 意味着什么</summary><div class="ans">访问冲突；坏指针无处不在；执行数据区内存，DEP 拦下。</div></details>
+<details><summary>☐ 录完音后回听一遍，列出卡住的地方</summary><div class="ans">卡住的点就是薄弱点，写进《第 2 周薄弱点清单》，晚上复习时只刷这些。</div></details>
+</div>
+<div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>本周结束后重新刷一遍 <code style="background:#333;color:#fff">第2周-d1-周一.csv</code> 和 <code style="background:#333;color:#fff">第2周-d2-周二.csv</code> 里标"难"的卡。</div><label class="mark"><input type="checkbox" data-done="d3"> 本周复现已完成（三段口述都能不看讲义说完）</label></section>
+
+</main>
+<script>
+const KEY="windows-study-week2-os";
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const ids=['d1','d2','d3'];
+const nav=document.getElementById("toc"),main=document.getElementById("main");
+document.querySelectorAll("[data-done]").forEach(i=>{i.checked=!!done[i.dataset.done]});
+function sync(){const n=ids.filter(i=>done[i]).length;document.getElementById("pct").textContent=n+"/"+ids.length;document.getElementById("bar").style.width=(n/ids.length*100)+"%";nav.querySelectorAll("a").forEach(a=>a.classList.toggle("done",!!done[a.dataset.id]))}
+main.addEventListener("change",e=>{const id=e.target.dataset.done;if(!id)return;done[id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){}sync()});
+main.addEventListener("click",e=>{const b=e.target.closest("button.cp");if(!b)return;const t=b.closest(".code").querySelector("pre").innerText;const ok=()=>{b.textContent="已复制";setTimeout(()=>b.textContent="复制",1500)};try{navigator.clipboard.writeText(t).then(ok,()=>{b.textContent="请手动选择"})}catch(_){b.textContent="请手动选择"}});
+sync();
+</script>
+</body>
+</html>

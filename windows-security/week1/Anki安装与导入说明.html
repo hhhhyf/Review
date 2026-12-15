@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anki 安装与导入说明</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mut:light-dark(#5c5750,#a7a097);--pap:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3530);--acc:#c8371e;--acc2:light-dark(#c8371e,#ef6a4f);--soft:light-dark(#f4f1ec,#2a2622)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans SC",system-ui,sans-serif;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+main{max-width:820px;margin:0 auto;background:var(--pap);border:1px solid var(--rule);padding:clamp(20px,4vw,44px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;font-weight:900}
+h2{font-size:21px;margin:30px 0 8px;padding-top:14px;border-top:2px solid var(--ink)}
+p{margin:0 0 12px}.lead{color:var(--mut)}
+ol,ul{padding-left:22px}li{margin:6px 0}
+code{background:var(--soft);padding:1px 6px;font-size:.92em}
+.cv{background:var(--soft);border-left:3px solid var(--acc);padding:12px 16px;margin:14px 0}
+.cv b,a{color:var(--acc2)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{border-bottom:2px solid var(--ink);color:var(--mut);font-size:14px}td:first-child{font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<h1>Anki 安装与导入说明</h1>
+<p class="lead">Anki 是一个免费的记忆卡片软件。每张卡正面是问题，背面是答案。它会根据你每次答得好不好，自动决定这张卡下次什么时候再出现：快忘的时候正好提醒你，记得牢的就隔得越来越久。每天只需要 5 到 10 分钟。</p>
+
+<h2>1. 安装（约 5 分钟）</h2>
+<ol>
+<li>打开官网 <a href="https://apps.ankiweb.net" target="_blank" rel="noopener">apps.ankiweb.net</a>，点 Download，下载 Windows 版并安装。电脑版免费。</li>
+<li>第一次启动时选择界面语言"简体中文"。</li>
+<li>手机（可选）：安卓用 AnkiDroid（免费）；iPhone 用 AnkiMobile（收费）。第一周只用电脑就够了。想手机电脑同步的话，在 ankiweb.net 注册一个免费账号，两边都登录后点"同步"。</li>
+</ol>
+
+<h2>2. 建一个牌组</h2>
+<p>主界面底部点"创建牌组"，名字填 <code>Windows 系统与安全开发</code>。以后所有卡片都放这里。</p>
+
+<h2>3. 导入每天的卡片</h2>
+<div class="cv"><b>注意：</b>每天学完当天内容后，只导入当天那一个文件。不要一次把 7 个文件都导入，否则会提前刷到还没学的内容。</div>
+<ol>
+<li>菜单"文件" → "导入"，选当天的文件，比如 <code>第1周-d1-周一.csv</code>。</li>
+<li>弹出的导入界面里检查这几项（文件里已经写好了大部分设置，一般只需要确认）：
+  <ul>
+  <li>字段分隔符：逗号</li>
+  <li>允许在字段中使用 HTML：已勾选（卡片里的加粗和换行需要它）</li>
+  <li>笔记类型：选"问答题"（英文界面叫 Basic）</li>
+  <li>牌组：选 <code>Windows 系统与安全开发</code></li>
+  <li>字段对应：第 1 列 → 正面，第 2 列 → 背面</li>
+  </ul></li>
+<li>点右上角"导入"。完成后会提示导入了多少张卡。</li>
+</ol>
+<p>每张卡都自动带了标签（比如"第1周"和"周一"），以后想只复习某一周的内容，可以在"浏览"里按标签筛选。</p>
+
+<h2>4. 每天怎么刷</h2>
+<ol>
+<li>打开 Anki，点 <code>Windows 系统与安全开发</code> 牌组，点"立即学习"。</li>
+<li>看到问题后，<b>先在心里（最好小声说出来）完整回答一遍</b>，再点"显示答案"。不要一看到问题就翻答案，那样没有效果。</li>
+<li>根据自己答得怎么样，诚实地点一个按钮：</li>
+</ol>
+<table><thead><tr><th>按钮</th><th>什么时候点</th></tr></thead><tbody>
+<tr><td>重来</td><td>完全没想起来，或者答错了</td></tr>
+<tr><td>困难</td><td>想起来了，但很吃力或者漏了一部分</td></tr>
+<tr><td>良好</td><td>基本答对了（最常用的按钮）</td></tr>
+<tr><td>简单</td><td>不假思索就答出来了</td></tr>
+</tbody></table>
+<p>刷到"今天已经学完"就结束，不要多刷。</p>
+
+<h2>5. 一些建议</h2>
+<ul>
+<li><b>每天都打开</b>，哪怕只有 5 分钟。漏几天卡片会堆积，越堆越不想打开。</li>
+<li>默认每天最多出现 20 张新卡，本周每天的卡片数都在 20 张以内，不用改设置。</li>
+<li>如果某张卡总是答错，说明这个知识点没真正理解，把它记进本周的薄弱点清单，结合一个实际例子重新理解。</li>
+<li>以后你自己学到新东西也可以加卡：点"添加"，正面写自测问题，背面用自己的话写答案，不超过 200 字。</li>
+</ul>
+</main></body></html>

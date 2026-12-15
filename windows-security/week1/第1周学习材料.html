@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 周学习材料 · Windows 系统与安全开发学习计划</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mut:light-dark(#5c5750,#a7a097);--pap:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3530);--acc:#c8371e;--acc2:light-dark(#c8371e,#ef6a4f);--soft:light-dark(#f4f1ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Schibsted Grotesk","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:900;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 10px;font-weight:700}
+p{margin:0 0 12px}
+a{color:var(--acc2)}
+.lead{font-size:17px;max-width:68ch;color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.meter{background:var(--pap);border:1px solid var(--rule);padding:16px 18px}
+.meter b{font-size:clamp(28px,4vw,40px);line-height:1;color:var(--acc2)}
+.bar{height:10px;background:var(--soft);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--ink);margin-top:28px}
+.rail div{padding:14px 14px 4px 0;border-right:1px solid var(--rule);padding-left:14px}
+.rail div:first-child{padding-left:0}.rail div:last-child{border-right:0}
+.rail b{display:block;font-size:17px}.rail span{font-size:14px;color:var(--mut);display:block;line-height:1.5}
+.rail em{font-style:normal;color:var(--acc2);font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--pap)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:15px}
+thead th{border-bottom:2px solid var(--ink);font-size:14px;color:var(--mut);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+.plan{margin-top:10px}
+nav.toc{display:flex;gap:6px;flex-wrap:nowrap;padding:10px max(5vw,16px);background:var(--ink);overflow-x:auto}
+nav.toc a{color:var(--bg);text-decoration:none;font-size:14px;padding:8px 12px;flex:none;border:1px solid transparent;min-height:40px;display:flex;align-items:center;gap:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--bg);outline:none}
+nav.toc a.done::after{content:"";width:7px;height:7px;background:var(--acc);border-radius:50%}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+.ch{background:var(--pap);border:1px solid var(--rule);margin:0 auto 28px;max-width:1040px;padding:clamp(20px,3.5vw,44px)}
+.ch .no{color:var(--acc2);font-weight:800;font-size:15px}
+.cv{background:var(--soft);border-left:3px solid var(--acc);padding:12px 16px;margin:14px 0;font-size:15px}
+.cv b{color:var(--acc2)}
+ul.pts{padding-left:20px;margin:0}ul.pts li{margin:6px 0}
+details{border-top:1px solid var(--rule)}details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 4px;font-weight:700;list-style:none;display:flex;gap:10px;min-height:44px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--acc2);font-weight:800;width:14px;flex:none}
+details[open] summary::before{content:"−"}
+summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ans{padding:0 4px 14px 28px;font-size:15.5px}
+.ans ul,.ans ol{padding-left:20px;margin:4px 0}
+.quiz summary{font-weight:400}.quiz summary::before{content:"?"}
+.quiz details[open] summary::before{content:"✓"}
+.code{position:relative;margin:12px 0}
+.code pre{background:#171513;color:#ece8e2;padding:16px;margin:0;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code .t{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;font-size:14px;background:var(--ink);color:var(--bg);border:0;padding:8px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mark{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink);font-weight:700;cursor:pointer;min-height:44px}
+.mark input{width:22px;height:22px;accent-color:var(--acc)}
+code{background:var(--soft);padding:1px 5px;font-size:.92em}
+.src{font-size:14px;color:var(--mut)}.src a{word-break:break-all}
+.map td:first-child{white-space:normal}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rail div{padding-left:0;border-right:0;border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}.rail{grid-template-columns:minmax(0,1fr)}.ans{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.meta span{background:var(--soft);padding:2px 10px;font-size:14px}
+.algo{border:1px solid var(--rule);padding:16px 18px;margin:16px 0;background:var(--pap)}
+.algo h4{margin:0 0 6px;font-size:17px}.algo .cx{font-size:14px;color:var(--mut);margin:8px 0 0}
+.send{background:var(--ink);color:var(--bg);padding:14px 18px;margin:18px 0 0;font-size:15px}
+.send b{color:#ef6a4f}
+.how ol{padding-left:22px;margin:6px 0}.how li{margin:6px 0}
+ol{padding-left:22px}
+.ans .code pre{font-size:13px}
+.copyrow{display:flex;justify-content:flex-end;margin-bottom:-4px}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><div>
+<h1>第 1 周 · 进程、线程、网络分层、C++ 对象模型</h1>
+<p class="lead">通过进程、网络和对象模型理解程序如何运行。这里有 7 节讲义、9 道算法练习和配套卡片。章节沿用原次序，学习时间和练习分配以第 1 周清单为准。</p>
+</div>
+<div class="meter"><div>本周进度</div><b id="pct">0/7</b><div class="bar"><i id="bar"></i></div></div></div>
+
+<div class="ch how" style="margin-top:28px;max-width:none">
+<h2>每天按这 5 步学</h2>
+<p>这套流程基于学习研究里证据最强的几种方法：主动回忆（自己写答案，而不是反复看）、及时反馈（对照参考答案）、间隔复习（Anki）。</p>
+<ol>
+<li><b>先读讲义</b>，代码类的内容一定要亲手跑一遍。</li>
+<li><b>合上讲义，在纸上写自测题答案</b>。写不出来也要写，哪怕只写几个词。这一步最重要：从脑子里"往外取"比往里"塞"记得牢得多。</li>
+<li><b>展开参考答案对照</b>，用另一种颜色补上漏掉的。</li>
+<li><b>核对答案和算法代码</b>，给出错的地方补一个反例。</li>
+<li><b>导入当天的 Anki 卡片</b>。之后每天开头 5 到 10 分钟刷到期的卡片，软件会在你快忘的时候提醒你复习。</li>
+</ol>
+<p>Anki 怎么装、怎么导入，看同目录下的《Anki 安装与导入说明》。</p>
+</div>
+
+<h2 style="margin-top:8px">本周安排</h2>
+<table class="stack plan"><thead><tr><th>哪天</th><th>学习线</th><th>主题</th><th>算法题</th><th>时长</th></tr></thead><tbody>
+<tr><td>第 1 天 · 周一</td><td>操作系统线</td><td>进程是什么</td><td>1. 两数之和</td><td>1.5 小时</td></tr><tr><td>第 2 天 · 周二</td><td>操作系统线</td><td>线程是什么，和进程有什么区别</td><td>49. 字母异位词分组</td><td>1.5 小时</td></tr><tr><td>第 3 天 · 周三</td><td>操作系统线</td><td>上下文切换</td><td>128. 最长连续序列</td><td>1.5 小时</td></tr><tr><td>第 4 天 · 周四</td><td>网络线</td><td>网络分层模型</td><td>303. 区域和检索 - 数组不可变</td><td>1.5 小时</td></tr><tr><td>第 5 天 · 周五</td><td>网络线</td><td>输入网址到页面显示，发生了什么</td><td>560. 和为 K 的子数组</td><td>1.5 小时</td></tr><tr><td>第 6 天 · 周六</td><td>主线 · C++</td><td>C++ 对象模型：对象在内存里长什么样</td><td>238. 除自身以外数组的乘积、53. 最大子数组和</td><td>8 小时</td></tr><tr><td>第 7 天 · 周日</td><td>主线 · C++</td><td>STL 底层与智能指针 + 第一次周复盘</td><td>189. 轮转数组、454. 四数相加 II</td><td>8 小时</td></tr>
+</tbody></table>
+</div></header>
+<nav class="toc" id="toc"><a href="#d1" data-id="d1">周一</a><a href="#d2" data-id="d2">周二</a><a href="#d3" data-id="d3">周三</a><a href="#d4" data-id="d4">周四</a><a href="#d5" data-id="d5">周五</a><a href="#d6" data-id="d6">周六</a><a href="#d7" data-id="d7">周日</a></nav>
+<main class="band" id="main">
+<section class="ch" id="d1"><div class="no">第 1 天 · 周一</div><h2>进程是什么</h2><div class="meta"><span>操作系统线</span><span>今天共 1.5 小时</span><span>8 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>10 分钟</td><td>安装 Anki，导入今天的卡片（看《Anki 安装与导入说明》）</td></tr><tr><td>40 分钟</td><td>算法：两数之和</td></tr><tr><td>30 分钟</td><td>读讲义：进程</td></tr><tr><td>10 分钟</td><td>合上讲义，写自测题答案，再展开对照</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. 程序和进程的区别</h3><p><b>程序</b>是躺在硬盘上的一个文件，比如 <code>notepad.exe</code>，它只是一堆指令和数据，不会自己动。</p>
+<p><b>进程</b>是程序被运行起来之后的样子：操作系统把它加载到内存，给它分配资源，让 CPU 去执行它。同一个 <code>notepad.exe</code> 打开三次，就是三个进程，它们互不干扰。</p>
+<div class="cv"><b>一句话记忆：</b>程序是"菜谱"，进程是"正在照着菜谱做菜的厨房"，厨房里有锅碗瓢盆（资源），也有正在进行的步骤（执行状态）。</div>
+<p>基本定义：<b>进程是操作系统进行资源分配的基本单位</b>。记住"资源分配"这四个字，明天讲线程时会和它对比。</p><h3 style="font-size:17px">2. 一个进程里有什么</h3><p>操作系统给每个进程一块独立的<b>虚拟地址空间</b>（64 位 Windows 下用户态大约 128 TB），进程以为整块内存都是自己的。这块空间大致分成几个区域：</p>
+<table><thead><tr><th>区域</th><th>放什么</th><th>例子</th></tr></thead><tbody>
+<tr><td>代码段</td><td>编译好的机器指令，只读</td><td>函数体</td></tr>
+<tr><td>数据段</td><td>全局变量、静态变量</td><td><code>static int count = 0;</code></td></tr>
+<tr><td>堆</td><td>运行时动态申请的内存，需要手动释放</td><td><code>new</code>、<code>malloc</code></td></tr>
+<tr><td>栈</td><td>函数调用时的局部变量、参数、返回地址，函数返回自动释放</td><td><code>int x = 1;</code></td></tr>
+</tbody></table>
+<p>除了内存，进程还拥有：打开的文件、网络连接、窗口等各种资源（Windows 里统一叫"内核对象"，进程通过<b>句柄</b>来引用它们，第 4 周会细讲），以及一个<b>访问令牌</b>（说明这个进程以哪个用户、什么权限运行，第 7 周的安全机制重点）。</p><h3 style="font-size:17px">3. PCB：操作系统怎么记住每个进程</h3><p>操作系统要管理成百上千个进程，就得给每个进程建一份"档案"，这份档案叫 <b>PCB（进程控制块）</b>。PCB 里通常有：</p>
+<ul class="pts">
+<li><b>进程标识</b>：进程 ID（PID）、父进程 ID</li>
+<li><b>状态</b>：现在是就绪、运行还是阻塞（见下一节）</li>
+<li><b>CPU 现场</b>：进程被暂停时，寄存器的值存在这里，下次恢复用（后天讲的"上下文切换"就是存取这部分）</li>
+<li><b>内存信息</b>：页表在哪，地址空间怎么划分</li>
+<li><b>资源信息</b>：打开了哪些文件、句柄表</li>
+<li><b>调度信息</b>：优先级、已用了多少 CPU 时间</li>
+</ul>
+<div class="cv"><b>Windows 里叫什么：</b>Windows 的 PCB 是内核里的 <code>EPROCESS</code> 结构体；另外在用户态还有一个 <code>PEB</code>（进程环境块），存加载了哪些 DLL、命令行参数等。做安全开发时这两个名字会反复出现，先记住名字。</div><h3 style="font-size:17px">4. 进程的五种状态</h3><p>一个进程从生到死会经历这几个状态：</p>
+<div class="code"><pre><code>           创建完成            被调度器选中
+  [新建] ───────────→ [就绪] ───────────→ [运行] ──────→ [终止]
+                        ↑  ←───────────     │    运行结束
+                        │   时间片用完        │
+                        │                   │ 等待 I/O、锁等
+                        └──── [阻塞] ←───────┘
+                      等待的事情完成了</code></pre></div>
+<ul class="pts">
+<li><b>就绪</b>：万事俱备，只差 CPU。排队等着。</li>
+<li><b>运行</b>：正在 CPU 上执行。单核 CPU 同一时刻只有一个进程处于运行态。</li>
+<li><b>阻塞</b>（也叫等待）：在等某件事，比如等磁盘读完、等网络数据、等一把锁。<b>这时给它 CPU 也没用</b>。</li>
+</ul>
+<p>两个需要分清的问题：</p>
+<ul class="pts">
+<li><b>阻塞不能直接变运行</b>，等待的事情完成后先回到就绪，再排队等 CPU。</li>
+<li><b>就绪不能直接变阻塞</b>，因为只有正在运行的进程才会主动去请求 I/O 或锁。</li>
+</ul><h3 style="font-size:17px">5. 动手：亲眼看记事本的 PCB（15 分钟）</h3><p>从微软官网的 Sysinternals 页面下载 <b>Process Explorer</b>，解压后运行 <code>procexp64.exe</code>（不用安装）。打开一个记事本，在 Process Explorer 里双击 <code>notepad.exe</code>，对照下表一项项找：</p>
+<table><thead><tr><th>PCB 里的东西</th><th>在哪看</th></tr></thead><tbody>
+<tr><td>PID、父进程</td><td>Image 标签页：Parent</td></tr>
+<tr><td>命令行（存在 PEB 里）</td><td>Image 标签页：Command line</td></tr>
+<tr><td>内存信息</td><td>Performance 标签页：Private Bytes、Working Set</td></tr>
+<tr><td>线程</td><td>Threads 标签页</td></tr>
+<tr><td>访问令牌（用户、权限、完整性级别）</td><td>Security 标签页；完整性级别是列表里 <code>Mandatory Label\Medium Mandatory Level</code> 那一行</td></tr>
+<tr><td>句柄</td><td>主界面按 Ctrl+H</td></tr>
+<tr><td>已加载的 DLL（存在 PEB 里）</td><td>主界面按 Ctrl+D</td></tr>
+</tbody></table>
+<p><b>看阻塞状态：</b>记事本放着不动时 CPU 列基本为空，因为线程在等键盘鼠标消息（阻塞）。快速打字时 CPU 会跳一下：消息到了 → 就绪 → 运行 → 处理完又回到阻塞。</p>
+<p><b>你应该看到：</b>父进程是 explorer.exe（资源管理器调用 CreateProcess 创建了它）；完整性级别是 Medium（以管理员运行是 High）；DLL 里有 kernel32.dll 和 ntdll.dll，Windows API 从 kernel32 进入，经 ntdll 进入内核。</p>
+<p>这些信息在内核里就存在 <code>EPROCESS</code> 的字段中：<code>UniqueProcessId</code>、<code>Token</code>、<code>Peb</code>、<code>ObjectTable</code>（句柄表）、<code>ThreadListHead</code>（线程链表）。第 11 周会用 WinDbg 在虚拟机里直接打印这个结构体。</p><h3>算法题</h3><div class="algo"><h4>LeetCode 1. 两数之和　<a href="https://leetcode.cn/problems/two-sum/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个整数数组 nums 和目标值 target，找出和为 target 的两个数，返回它们的下标。每组输入只有一个答案，同一个元素不能用两次。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">暴力是两层循环 O(n²)。能不能遍历一次就解决？遍历到 nums[i] 时，你想知道的是：<b>target - nums[i] 之前出现过没有、在哪</b>。什么数据结构能 O(1) 回答"某个值出现过没有、下标是几"？</div></details>
+<details><summary>思路</summary><div class="ans">用哈希表存"值 → 下标"。边遍历边查：先查 target - nums[i] 在不在表里，在就找到了；不在就把 nums[i] 放进表。先查后放，保证不会用同一个元素两次。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>vector&lt;int&gt; twoSum(vector&lt;int&gt;&amp; nums, int target) {
+    unordered_map&lt;int, int&gt; pos;               // 值 -&gt; 下标
+    for (int i = 0; i &lt; (int)nums.size(); ++i) {
+        auto it = pos.find(target - nums[i]);
+        if (it != pos.end()) return {it-&gt;second, i};
+        pos[nums[i]] = i;                      // 先查后放
+    }
+    return {};
+}</code></pre></div><p class="cx">时间 O(n)，空间 O(n)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>"找配对"的题，用哈希表把"往回找"变成 O(1) 查询。这是本周的核心套路。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>进程和程序的区别是什么？</summary><div class="ans">程序是存放在磁盘上的静态文件；进程是程序运行起来的实例，有自己的地址空间、资源和执行状态。一个程序可以对应多个进程。</div></details><details><summary>为什么说进程是"资源分配的基本单位"？</summary><div class="ans">操作系统以进程为单位分配内存（独立的虚拟地址空间）、文件和句柄、权限令牌等资源，不同进程的资源互相隔离。</div></details><details><summary>PCB 里一般存什么？Windows 里对应什么结构？</summary><div class="ans">进程 ID、状态、寄存器现场、内存信息（页表）、打开的资源、调度信息（优先级等）。Windows 内核里是 EPROCESS，用户态还有 PEB。</div></details><details><summary>进程有哪几种状态？阻塞态能不能直接变成运行态？</summary><div class="ans">新建、就绪、运行、阻塞、终止。不能，阻塞的进程等到事件完成后先变成就绪，再由调度器选中才能运行。</div></details><details><summary>局部变量、全局变量、new 出来的对象分别在进程地址空间的哪个区域？</summary><div class="ans">局部变量在栈，全局变量和静态变量在数据段，new 出来的对象在堆。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d1-周一.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d1"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d2"><div class="no">第 2 天 · 周二</div><h2>线程是什么，和进程有什么区别</h2><div class="meta"><span>操作系统线</span><span>今天共 1.5 小时</span><span>10 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>5 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>40 分钟</td><td>算法：字母异位词分组</td></tr><tr><td>35 分钟</td><td>读讲义：线程</td></tr><tr><td>10 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. 为什么需要线程</h3><p>假设你写一个下载软件：一边要下载文件，一边界面要能响应点击。如果只有一条执行流，下载时界面就卡死了。</p>
+<p>早期办法是开两个进程，但进程太"重"：每个进程有独立地址空间，创建慢，而且两个进程之间传数据很麻烦（要用管道、共享内存等进程间通信）。</p>
+<p>于是有了<b>线程</b>：在同一个进程里开多条执行流，它们<b>共享</b>这个进程的内存和资源，各自独立地往下执行。</p>
+<div class="cv"><b>一句话记忆：</b>进程是厨房，线程是厨房里的厨师。多个厨师共用一个厨房（内存、资源），各自做自己的菜（执行流）。</div>
+<p>基本定义：<b>线程是 CPU 调度的基本单位</b>。和昨天的"进程是资源分配的基本单位"成对记。</p><h3 style="font-size:17px">2. 线程之间共享什么、独有什么</h3><p>先试着自己画表，再对照下面的分类：</p>
+<table><thead><tr><th>同一进程的线程之间共享</th><th>每个线程独有</th></tr></thead><tbody>
+<tr><td>代码段、数据段（全局变量）</td><td><b>栈</b>（局部变量、调用链）</td></tr>
+<tr><td>堆</td><td><b>寄存器</b>（包括指令指针 RIP、栈指针 RSP）</td></tr>
+<tr><td>打开的文件、句柄</td><td>线程 ID</td></tr>
+<tr><td>访问令牌（权限）</td><td>线程局部存储 TLS（<code>thread_local</code> 变量）</td></tr>
+<tr><td>地址空间本身</td><td>调度信息（优先级、状态）</td></tr>
+</tbody></table>
+<p>记忆方法：<b>"执行现场"独有，"资源"共享</b>。每个线程要能独立地执行到不同的位置，所以它需要自己的指令指针、寄存器和栈；其他东西都是进程给的，大家共用。</p>
+<p>Windows 默认给每个线程预留 1 MB 的栈。所以递归太深会"栈溢出"，而全局变量和堆不会因为线程多而复制。</p><h3 style="font-size:17px">3. 进程和线程的对比（重点）</h3><table><thead><tr><th></th><th>进程</th><th>线程</th></tr></thead><tbody>
+<tr><td>定位</td><td>资源分配的单位</td><td>CPU 调度的单位</td></tr>
+<tr><td>地址空间</td><td>各自独立</td><td>同进程内共享</td></tr>
+<tr><td>创建/切换开销</td><td>大（要建地址空间、页表）</td><td>小</td></tr>
+<tr><td>通信</td><td>需要 IPC（管道、共享内存、Socket 等）</td><td>直接读写共享变量（但要加锁）</td></tr>
+<tr><td>健壮性</td><td>一个进程崩溃一般不影响别的进程</td><td>一个线程崩溃（如访问非法地址）通常整个进程一起挂</td></tr>
+</tbody></table>
+<p>答题时别只背表，最好补一句<b>怎么选</b>：需要隔离和稳定性（比如浏览器每个标签页一个进程，一个页面崩了不影响其他）用多进程；需要频繁共享数据、追求效率用多线程。</p><h3 style="font-size:17px">4. 用户线程和内核线程</h3><p>线程可以由操作系统内核管理（<b>内核线程</b>），也可以由程序自己在用户态管理（<b>用户线程</b>，比如协程）。两者的对应关系有三种模型：</p>
+<ul class="pts">
+<li><b>一对一</b>：每个用户线程对应一个内核线程。Windows 和 Linux 的普通线程都是这种。优点是一个线程阻塞不影响别的线程，多核可以并行；缺点是线程多了内核开销大。</li>
+<li><b>多对一</b>：多个用户线程跑在一个内核线程上，切换快，但一个阻塞全都阻塞，也用不上多核。</li>
+<li><b>多对多</b>：折中方案，实现复杂。</li>
+</ul>
+<div class="cv"><b>Windows 里叫什么：</b>内核里线程的结构是 <code>ETHREAD</code>（里面包含 <code>KTHREAD</code>），用户态有 <code>TEB</code>（线程环境块，存 TLS、异常处理链、指向 PEB 的指针等）。和昨天的 EPROCESS / PEB 正好对应：<b>E 开头在内核，PEB/TEB 在用户态</b>。</div><h3 style="font-size:17px">5. 多线程的代价</h3><p>线程共享内存，好处是通信方便，坏处是<b>多个线程同时改同一个变量会出错</b>：</p>
+<div class="code"><pre><code>int counter = 0;
+// 两个线程各执行 100000 次：
+counter++;   // 结果往往小于 200000</code></pre></div>
+<p>因为 <code>counter++</code> 实际是三步：读出来、加 1、写回去。两个线程可能同时读到同一个旧值，各加 1 写回，结果只加了一次。这叫<b>竞态条件</b>。解决办法是加锁或用原子操作，第 3 周操作系统线会专门讲。</p><h3 style="font-size:17px">6. 动手：亲眼看线程共享和独有（15 分钟）</h3><p>在 Visual Studio 里新建控制台项目（还没装的话，这段放到周六装好 VS 后再做），运行下面的程序：</p>
+<div class="code"><pre><code>#include &lt;cstdio&gt;
+#include &lt;thread&gt;
+#include &lt;windows.h&gt;
+
+int g_counter = 0;                       // 全局变量：所有线程共享
+
+void work(int id) {
+    int local = id * 100;                // 局部变量：每个线程在自己的栈上
+    printf("线程 %d: TID=%lu, &amp;g_counter=%p, &amp;local=%p\n",
+           id, GetCurrentThreadId(), (void*)&amp;g_counter, (void*)&amp;local);
+    for (int i = 0; i &lt; 1000000; ++i) ++g_counter;   // 两个线程同时改
+}
+
+int main() {
+    printf("PID=%lu\n", GetCurrentProcessId());
+    std::thread t1(work, 1), t2(work, 2);
+    t1.join(); t2.join();
+    printf("g_counter=%d（期望 2000000）\n", g_counter);
+}</code></pre></div>
+<p><b>你应该看到：</b>两个线程打印的 <code>&amp;g_counter</code> 地址<b>相同</b>（共享），<code>&amp;local</code> 地址<b>不同</b>且相差很远（各自的栈），TID 不同但 PID 只有一个。最后的 g_counter 多运行几次，大概率小于 2000000，这就是竞态条件。把 <code>++g_counter</code> 换成用 <code>std::atomic&lt;int&gt;</code> 的变量，结果就稳定是 2000000 了。</p>
+<p>运行时如果在 main 里 join 之前加一个 <code>getchar();</code>，就能在 Process Explorer 的 Threads 标签页里看到这个进程多出来的两个线程。</p><h3>算法题</h3><div class="algo"><h4>LeetCode 49. 字母异位词分组　<a href="https://leetcode.cn/problems/group-anagrams/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个字符串数组，把字母异位词（字母相同、顺序不同，如 eat、tea、ate）分到同一组，返回所有分组。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">同一组的单词有什么共同点？如果能给每个单词算出一个"组的身份证号"，同组的人身份证号相同，就能用哈希表分组。什么操作能让 eat、tea、ate 变成同一个字符串？</div></details>
+<details><summary>思路</summary><div class="ans">把每个单词排序后的结果作为 key（eat、tea、ate 排序后都是 aet），用 unordered_map&lt;string, vector&lt;string&gt;&gt; 把相同 key 的单词放一起，最后把所有组取出来。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>vector&lt;vector&lt;string&gt;&gt; groupAnagrams(vector&lt;string&gt;&amp; strs) {
+    unordered_map&lt;string, vector&lt;string&gt;&gt; groups;
+    for (const string&amp; s : strs) {
+        string key = s;
+        sort(key.begin(), key.end());          // 排序后作为"身份证号"
+        groups[key].push_back(s);
+    }
+    vector&lt;vector&lt;string&gt;&gt; res;
+    for (auto&amp; kv : groups) res.push_back(std::move(kv.second));
+    return res;
+}</code></pre></div><p class="cx">时间 O(n·k log k)，k 为单词最大长度；空间 O(n·k)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>"分组"的题，关键是设计一个 key，让同组元素算出相同的 key。进阶：也可以用 26 个字母的计数拼成 key，做到 O(n·k)。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>线程的定义是什么？和进程的定义怎么对应着记？</summary><div class="ans">线程是 CPU 调度的基本单位；进程是资源分配的基本单位。</div></details><details><summary>同一进程的多个线程，哪些东西共享，哪些各自独有？</summary><div class="ans">共享：代码段、数据段（全局变量）、堆、打开的文件和句柄、访问令牌、地址空间。独有：栈、寄存器（含指令指针和栈指针）、线程 ID、TLS、调度信息。</div></details><details><summary>为什么一个线程崩溃常常导致整个进程崩溃，而一个进程崩溃不影响其他进程？</summary><div class="ans">线程共享进程的地址空间，一个线程访问非法地址等错误会触发异常，默认处理是结束整个进程；进程之间地址空间相互隔离，互不影响。</div></details><details><summary>什么场景用多进程，什么场景用多线程？</summary><div class="ans">需要隔离和稳定性时用多进程（如浏览器标签页）；需要频繁共享数据、追求效率时用多线程。</div></details><details><summary>Windows 中线程在内核和用户态的结构分别叫什么？</summary><div class="ans">内核：ETHREAD（包含 KTHREAD）；用户态：TEB（线程环境块）。</div></details><details><summary>两个线程同时执行 counter++ 为什么结果会少？</summary><div class="ans">counter++ 分为读、加、写三步，不是原子的。两个线程可能读到同一个旧值，各自加 1 后写回，导致一次增加丢失。这是竞态条件，需加锁或用原子操作。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d2-周二.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d2"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d3"><div class="no">第 3 天 · 周三</div><h2>上下文切换</h2><div class="meta"><span>操作系统线</span><span>今天共 1.5 小时</span><span>9 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>5 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>40 分钟</td><td>算法：最长连续序列</td></tr><tr><td>35 分钟</td><td>读讲义：上下文切换</td></tr><tr><td>10 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. 什么是上下文切换</h3><p>你的电脑可能只有 8 个 CPU 核心，却同时跑着上千个线程。之所以感觉它们都在"同时"运行，是因为操作系统让它们<b>轮流</b>用 CPU，每个跑一小段（几毫秒到几十毫秒，叫<b>时间片</b>），切换得足够快。</p>
+<p>从一个线程切到另一个线程时，必须把当前线程"做到哪了"保存下来，再把下一个线程"上次做到哪了"恢复出来。这个保存和恢复的过程就是<b>上下文切换</b>。</p>
+<div class="cv"><b>类比：</b>你在看书，有人叫你去做别的事。你先夹一张书签（保存上下文），去做事；回来后翻到书签那页继续读（恢复上下文）。书签记录的就是"上下文"。</div><h3 style="font-size:17px">2. 上下文里具体是什么</h3><ul class="pts">
+<li><b>通用寄存器</b>：RAX、RBX、RCX……当前计算的中间结果</li>
+<li><b>指令指针 RIP</b>：下一条要执行的指令地址，恢复后从这里接着跑</li>
+<li><b>栈指针 RSP</b>：当前栈顶位置，恢复后函数调用链还在</li>
+<li><b>标志寄存器 RFLAGS</b>：上一次比较的结果等</li>
+<li>浮点 / SIMD 寄存器状态</li>
+</ul>
+<p>这些值保存在线程的内核结构里（Windows 是 KTHREAD 相关区域）。这也是昨天说"寄存器是线程独有的"的原因。</p><h3 style="font-size:17px">3. 什么时候会发生切换</h3><ul class="pts">
+<li><b>时间片用完</b>：时钟中断到来，调度器发现当前线程用够了时间，换下一个（被动切换）</li>
+<li><b>线程阻塞</b>：线程去等 I/O、等锁、调用 <code>Sleep</code>，主动让出 CPU（主动切换）</li>
+<li><b>更高优先级的线程就绪</b>：抢占当前线程</li>
+<li><b>线程结束</b></li>
+</ul>
+<p>注意区分：<b>系统调用</b>（用户态进入内核态再返回）也要保存一部分寄存器，但它<b>不一定</b>切换到别的线程，它是"模式切换"，比线程切换轻。第 7 周会专门讲用户态和内核态。</p><h3 style="font-size:17px">4. 为什么线程切换比进程切换便宜（重点）</h3><p><b>同一进程内</b>的两个线程切换：只需要换寄存器和栈，地址空间不变。</p>
+<p><b>不同进程</b>的线程切换：除了寄存器，还要<b>切换地址空间</b>，也就是把 CPU 的页表基址寄存器（x86 上叫 CR3）换成新进程的页表。这带来两个代价：</p>
+<ul class="pts">
+<li><b>TLB 失效</b>：TLB 是 CPU 里缓存"虚拟地址 → 物理地址"翻译结果的小缓存。换了页表，旧的翻译不再适用，新进程刚开始跑时会频繁查页表，变慢。（现代 CPU 有 PCID 等机制能减轻，但不能完全消除）</li>
+<li><b>CPU 缓存变冷</b>：新进程的数据不在 L1/L2 缓存里，要重新从内存读。</li>
+</ul>
+<div class="cv"><b>标准回答：</b>线程切换只需保存和恢复寄存器、栈指针等执行现场；进程切换还要切换页表（地址空间），导致 TLB 失效和缓存命中率下降，所以开销更大。同一进程的线程共享地址空间，切换时不需要换页表。</div><h3 style="font-size:17px">5. 切换的代价和协程</h3><p>一次上下文切换大约是微秒级，单次不贵，但如果线程太多、切换太频繁（比如开了几千个线程，每个都在等锁），CPU 大量时间花在切换上，真正干活的时间就少了。所以服务器程序常用<b>线程池</b>（固定数量的线程，第 2 周周末会手写）。</p>
+<p><b>协程</b>是在用户态自己切换的"轻量线程"：切换时不进内核，只保存少量寄存器，比线程切换快得多。本节只需理解它和线程的区别。</p><h3 style="font-size:17px">6. 动手：看上下文切换有多频繁（10 分钟）</h3><ol>
+<li>打开 Process Explorer，菜单 View → Select Columns → Process Performance 标签页，勾上 <b>Context Switch Delta</b>（每次刷新间隔内的切换次数）。</li>
+<li>按这一列排序，看看哪些进程切换最频繁。浏览器、音乐播放器这类一直在干活的程序数字很大；放着不动的记事本基本是 0。</li>
+<li>打开任务管理器 → 性能 → CPU，右下角能看到整个系统当前的"线程"总数，通常几千个，而 CPU 核心只有几个到十几个。全靠上下文切换轮流使用 CPU。</li>
+<li>在记事本里快速打字，观察它的 Context Switch Delta 从 0 变成几十：每次按键都会唤醒它的线程，发生切换。</li>
+</ol><h3>算法题</h3><div class="algo"><h4>LeetCode 128. 最长连续序列　<a href="https://leetcode.cn/problems/longest-consecutive-sequence/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个未排序的整数数组，找出数字连续的最长序列长度（不要求在原数组中连续）。要求 O(n)。例如 [100,4,200,1,3,2] 的答案是 4（1,2,3,4）。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">排序是 O(n log n)，不满足要求。把所有数放进哈希集合后，怎么判断一个数是不是某个连续序列的<b>起点</b>？只从起点开始往后数，每个数会被数几次？</div></details>
+<details><summary>思路</summary><div class="ans">把所有数放进 unordered_set。遍历集合里的每个数 x：如果 x-1 不在集合里，说明 x 是一段序列的起点，就从 x 开始往后数 x+1、x+2……直到断开，更新最长长度。不是起点的数直接跳过，这样每个数最多被访问两次，总体 O(n)。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>int longestConsecutive(vector&lt;int&gt;&amp; nums) {
+    unordered_set&lt;int&gt; st(nums.begin(), nums.end());
+    int best = 0;
+    for (int x : st) {                         // 遍历集合而不是原数组，避免重复元素反复计算
+        if (st.count(x - 1)) continue;         // 不是起点，跳过
+        int len = 1;
+        while (st.count(x + len)) ++len;
+        best = max(best, len);
+    }
+    return best;
+}</code></pre></div><p class="cx">时间 O(n)，空间 O(n)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>哈希集合 + "只从起点开始数"，避免重复工作。容易踩的坑：遍历原数组且有大量重复元素时会超时，所以要遍历集合。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>什么是上下文切换？</summary><div class="ans">CPU 从一个线程切换到另一个线程时，保存当前线程的执行现场（寄存器、指令指针、栈指针等），并恢复下一个线程的执行现场的过程。</div></details><details><summary>上下文里主要保存哪些内容？</summary><div class="ans">通用寄存器、指令指针 RIP、栈指针 RSP、标志寄存器、浮点/SIMD 寄存器状态。</div></details><details><summary>哪些情况会触发线程切换？</summary><div class="ans">时间片用完（时钟中断）、线程阻塞（等 I/O、等锁、Sleep）、更高优先级线程抢占、线程结束。</div></details><details><summary>为什么线程切换比进程切换开销小？</summary><div class="ans">同进程线程共享地址空间，切换只需换寄存器和栈；进程切换还要切换页表（CR3），导致 TLB 失效、CPU 缓存变冷，开销更大。</div></details><details><summary>系统调用一定会导致线程切换吗？</summary><div class="ans">不一定。系统调用是用户态到内核态的模式切换，执行完返回原线程；只有在系统调用中线程阻塞或被抢占时才会切换到别的线程。</div></details><details><summary>为什么线程不是越多越好？</summary><div class="ans">线程过多会导致频繁上下文切换，CPU 时间花在切换上；每个线程还占用栈内存和内核资源。通常用线程池控制线程数量。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d3-周三.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d3"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d4"><div class="no">第 4 天 · 周四</div><h2>网络分层模型</h2><div class="meta"><span>网络线</span><span>今天共 1.5 小时</span><span>11 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>5 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>40 分钟</td><td>算法：区域和检索（前缀和入门）</td></tr><tr><td>35 分钟</td><td>读讲义：网络分层</td></tr><tr><td>10 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. 为什么要分层</h3><p>两台电脑通信要解决一大堆问题：电信号怎么传、发给局域网里哪台机器、跨网络怎么找路、数据丢了怎么办、内容是网页还是邮件……如果一个程序全包了，会复杂到没法维护。</p>
+<p>所以把问题<b>分层</b>：每一层只解决一类问题，只使用下一层提供的服务，向上一层提供服务。改某一层的实现（比如从网线换成 Wi-Fi），其他层不用动。</p>
+<div class="cv"><b>类比：</b>寄快递。你只管写好信装进信封（应用层），快递公司负责选择运输方式、规划路线（中间各层），卡车司机只管开车（物理层）。每个人只做自己的事。</div><h3 style="font-size:17px">2. OSI 七层和 TCP/IP 四层</h3><p>OSI 七层是教科书上的理论模型，TCP/IP 四层是实际互联网用的模型。把两种模型对应起来看：</p>
+<table><thead><tr><th>OSI 七层</th><th>TCP/IP 四层</th><th>这层干什么</th><th>典型协议 / 设备</th></tr></thead><tbody>
+<tr><td>7 应用层</td><td rowspan="3">应用层</td><td>为具体应用提供服务</td><td>HTTP、DNS、FTP、SMTP</td></tr>
+<tr><td>6 表示层</td><td>数据格式、编码、加密</td><td>（TLS 常被归到这附近）</td></tr>
+<tr><td>5 会话层</td><td>建立、管理会话</td><td></td></tr>
+<tr><td>4 传输层</td><td>传输层</td><td><b>端到端</b>：把数据交给对方机器上的<b>哪个程序</b>（端口），保证可靠或追求速度</td><td>TCP、UDP</td></tr>
+<tr><td>3 网络层</td><td>网络层</td><td><b>跨网络找路</b>：根据 IP 地址把数据从源主机送到目标主机</td><td>IP、ICMP；路由器</td></tr>
+<tr><td>2 数据链路层</td><td rowspan="2">网络接口层</td><td><b>同一局域网内</b>，根据 MAC 地址送到下一台设备</td><td>以太网、ARP、Wi-Fi；交换机</td></tr>
+<tr><td>1 物理层</td><td>传输比特（电信号、光信号）</td><td>网线、光纤；集线器</td></tr>
+</tbody></table>
+<p>记七层的口诀（从下往上）：<b>物、链、网、传、会、表、应</b>。</p><h3 style="font-size:17px">3. IP 地址、端口、MAC 地址：三种"地址"</h3><ul class="pts">
+<li><b>MAC 地址</b>（链路层）：网卡出厂的硬件地址，只在<b>同一个局域网内</b>有意义。像"同一栋楼里的房间号"。</li>
+<li><b>IP 地址</b>（网络层）：在整个互联网上定位一台主机。像"城市 + 街道 + 门牌号"。</li>
+<li><b>端口</b>（传输层）：定位主机上的<b>某个程序</b>，比如 HTTPS 默认 443。像"这户人家里的哪个人收信"。</li>
+</ul>
+<p>一条连接由<b>五元组</b>唯一确定：源 IP、源端口、目标 IP、目标端口、协议（TCP/UDP）。以后做网络防护、写防火墙规则，判断的就是这五个值。</p><h3 style="font-size:17px">4. 封装和解封装</h3><p>数据从上往下发送时，每一层都在前面加上自己的<b>头部</b>（像信封套信封），接收方从下往上逐层拆掉：</p>
+<div class="code"><pre><code>应用层:                         [HTTP 数据]
+传输层:                [TCP 头][HTTP 数据]                ← 段 (segment)
+网络层:          [IP 头][TCP 头][HTTP 数据]                ← 包 (packet)
+链路层: [以太网头][IP 头][TCP 头][HTTP 数据][以太网尾]       ← 帧 (frame)
+物理层: 0101010101...                                      ← 比特</code></pre></div>
+<ul class="pts">
+<li>TCP 头里有源端口、目标端口、序列号等</li>
+<li>IP 头里有源 IP、目标 IP、TTL 等</li>
+<li>以太网头里有源 MAC、目标 MAC</li>
+</ul>
+<p>一个以太网帧的数据部分最大 1500 字节（这叫 <b>MTU</b>），太大的数据要被拆开发送。</p>
+<div class="cv"><b>实践中的用途：</b>以后用 Wireshark 抓包、写网络过滤（WFP），看到的就是这些一层套一层的头部。</div><h3 style="font-size:17px">5. 动手：看你电脑上的三种地址和五元组（10 分钟）</h3><p>按 Win+R 输入 <code>cmd</code> 打开命令行：</p>
+<ol>
+<li>输入 <code>ipconfig /all</code>：找到你正在用的网卡，"物理地址"就是 <b>MAC 地址</b>（链路层），"IPv4 地址"是 <b>IP 地址</b>（网络层，通常是 192.168 开头的内网地址），"默认网关"是你家路由器的 IP。</li>
+<li>输入 <code>netstat -ano</code>：每一行是一条连接，"本地地址"和"外部地址"都是 <b>IP:端口</b> 的形式，再加上最左边的协议，就是<b>五元组</b>。最右边一列是 PID。</li>
+<li>找一行外部地址端口是 443 的（HTTPS），记下它的 PID，到任务管理器"详细信息"里找到这个 PID，看看是哪个程序在连网。</li>
+</ol>
+<p><b>安全视角：</b>"哪个进程在和哪个 IP 通信"正是安全软件监控网络行为的基础信息，你刚才手动做的事，就是安全产品自动在做的事。</p><h3>算法题</h3><div class="algo"><h4>LeetCode 303. 区域和检索 - 数组不可变　<a href="https://leetcode.cn/problems/range-sum-query-immutable/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个整数数组，多次查询下标 left 到 right（含两端）之间元素的和。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">每次查询都循环求和是 O(n)，查询很多次就慢了。能不能预先算好一些东西，让每次查询 O(1)？如果知道"前 i 个数的和"，区间和怎么算？</div></details>
+<details><summary>思路</summary><div class="ans"><b>前缀和</b>：pre[i] 表示前 i 个数的和（pre[0]=0）。那么下标 left 到 right 的和 = pre[right+1] - pre[left]。预处理 O(n)，每次查询 O(1)。多开一位让 pre[0]=0，可以省掉边界判断。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>class NumArray {
+    vector&lt;int&gt; pre;                           // pre[i] = nums[0..i-1] 的和
+public:
+    NumArray(vector&lt;int&gt;&amp; nums) : pre(nums.size() + 1, 0) {
+        for (size_t i = 0; i &lt; nums.size(); ++i)
+            pre[i + 1] = pre[i] + nums[i];
+    }
+    int sumRange(int left, int right) {
+        return pre[right + 1] - pre[left];
+    }
+};</code></pre></div><p class="cx">预处理 O(n)，查询 O(1)，空间 O(n)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>前缀和把"区间求和"变成"两个前缀相减"。明天的题会把前缀和与哈希表结合起来，这是本周最重要的组合。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>网络为什么要分层？</summary><div class="ans">把复杂的通信问题拆成多个独立的小问题，每层只负责一类功能、只依赖下一层的服务，便于实现和维护，某一层的改动不影响其他层。</div></details><details><summary>说出 OSI 七层和 TCP/IP 四层，以及它们的对应关系。</summary><div class="ans">OSI：物理、数据链路、网络、传输、会话、表示、应用。TCP/IP：网络接口层（对应物理+数据链路）、网络层、传输层、应用层（对应会话+表示+应用）。</div></details><details><summary>传输层和网络层分别解决什么问题？</summary><div class="ans">网络层根据 IP 地址把数据从源主机送到目标主机（跨网络找路）；传输层根据端口把数据交给目标主机上的具体程序，并提供可靠（TCP）或快速（UDP）的传输。</div></details><details><summary>MAC 地址、IP 地址、端口分别在哪一层，各自定位什么？</summary><div class="ans">MAC 在链路层，定位局域网内的网卡；IP 在网络层，定位互联网上的主机；端口在传输层，定位主机上的程序。</div></details><details><summary>什么是五元组？</summary><div class="ans">源 IP、源端口、目标 IP、目标端口、协议，唯一确定一条网络连接。</div></details><details><summary>路由器和交换机分别工作在哪一层？</summary><div class="ans">路由器工作在网络层（根据 IP 转发）；交换机工作在数据链路层（根据 MAC 转发）。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d4-周四.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d4"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d5"><div class="no">第 5 天 · 周五</div><h2>输入网址到页面显示，发生了什么</h2><div class="meta"><span>网络线</span><span>今天共 1.5 小时</span><span>10 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>5 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>40 分钟</td><td>算法：和为 K 的子数组</td></tr><tr><td>35 分钟</td><td>读讲义：一次网页访问的全过程</td></tr><tr><td>10 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">这道题为什么重要</h3><p>"在浏览器输入 www.example.com 回车后发生了什么"可以把前面学到的网络分层串起来。今天先搭整体框架，每一步的细节（DNS、TCP 握手、TLS）会在接下来几周的网络线里逐个展开。<b>今天的目标是能按顺序讲出 8 个步骤。</b></p><h3 style="font-size:17px">第 1 步：解析 URL</h3><p>浏览器把 <code>https://www.example.com/index.html</code> 拆成：协议 https、域名 www.example.com、端口（https 默认 443）、路径 /index.html。如果输入的不是合法网址，就当成关键词交给搜索引擎。</p><h3 style="font-size:17px">第 2 步：DNS 解析，把域名变成 IP</h3><p>网络层只认 IP 地址，所以先要查到域名对应的 IP。查询顺序是<b>由近到远</b>，查到就停：</p>
+<ol>
+<li>浏览器自己的 DNS 缓存</li>
+<li>操作系统的 DNS 缓存，以及 <code>hosts</code> 文件（Windows 在 <code>C:\Windows\System32\drivers\etc\hosts</code>）</li>
+<li>本地 DNS 服务器（通常是运营商或路由器提供的）</li>
+<li>本地 DNS 服务器还没有的话，它去依次问：<b>根域名服务器</b> → <b>顶级域服务器</b>（.com）→ <b>权威域名服务器</b>（example.com），最终拿到 IP</li>
+</ol>
+<div class="cv"><b>安全视角：</b>hosts 文件优先级很高，所以恶意软件常常改 hosts 把正常网站指向假 IP。保护 hosts 文件不被篡改，就是一种常见的"文件防护"需求（第 13 周会做）。</div><h3 style="font-size:17px">第 3 步：建立 TCP 连接（三次握手）</h3><p>拿到 IP 后，浏览器和服务器的 443 端口建立 TCP 连接，需要三次握手：</p>
+<div class="code"><pre><code>客户端 ── SYN ──────→ 服务器     "我想连你"
+客户端 ←── SYN+ACK ── 服务器     "收到，我也准备好了"
+客户端 ── ACK ──────→ 服务器     "好的，开始吧"</code></pre></div>
+<p>为什么是三次、每一次带什么，第 3 周网络线专门讲。今天知道"先握手建连接"即可。</p><h3 style="font-size:17px">第 4 步：TLS 握手（因为是 HTTPS）</h3><p>HTTPS = HTTP + TLS 加密。TCP 连上之后还要做 TLS 握手：服务器发来<b>证书</b>证明自己是真的 example.com，双方协商出一个<b>对称密钥</b>，之后的数据都用它加密。细节在第 8 周网络线。</p><h3 style="font-size:17px">第 5 步：发送 HTTP 请求</h3><div class="code"><pre><code>GET /index.html HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0 ...
+Cookie: session=abc123</code></pre></div>
+<p>这段文本经过 TLS 加密，交给 TCP 加上端口，交给 IP 加上地址，交给链路层加上 MAC 地址发出去（就是昨天讲的<b>封装</b>）。</p>
+<p>发往外网时，目标 MAC 填的是<b>网关（路由器）</b>的 MAC，因为数据要先交给路由器转发。怎么知道网关的 MAC？用 <b>ARP</b> 协议广播询问"谁是 192.168.1.1"。</p><h3 style="font-size:17px">第 6 步：网络转发</h3><p>数据包经过一个个路由器，每个路由器根据目标 IP 查路由表，决定下一跳。每经过一跳，链路层的 MAC 地址都会换成下一跳的，<b>但源 IP 和目标 IP 一路不变</b>（不考虑 NAT）。</p><h3 style="font-size:17px">第 7 步：服务器处理并返回响应</h3><p>服务器（中间可能经过负载均衡、网关）处理请求，返回响应：</p>
+<div class="code"><pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 1234
+
+&lt;html&gt;...&lt;/html&gt;</code></pre></div><h3 style="font-size:17px">第 8 步：浏览器渲染，连接复用或关闭</h3><p>浏览器解析 HTML 构建 DOM 树，解析 CSS，执行 JavaScript，再布局、绘制到屏幕上。遇到图片、CSS 等资源会继续发请求（通常复用同一条 TCP 连接，叫 keep-alive）。不再需要时，TCP 连接通过<b>四次挥手</b>关闭。</p>
+<div class="cv"><b>答题模板（背下来）：</b>解析 URL → DNS 查 IP（浏览器缓存、系统缓存和 hosts、本地 DNS、根/顶级/权威服务器）→ TCP 三次握手 → TLS 握手 → 发送 HTTP 请求（逐层封装，ARP 找网关 MAC）→ 路由器逐跳转发 → 服务器处理返回响应 → 浏览器解析渲染，连接复用或四次挥手关闭。</div><h3 style="font-size:17px">动手：把每一步都亲眼看一遍（15 分钟）</h3><p>在 cmd 里依次运行：</p>
+<ol>
+<li><code>nslookup www.baidu.com</code>：DNS 解析，看到域名对应的 IP。</li>
+<li><code>ipconfig /displaydns</code>：系统 DNS 缓存里已经有哪些域名（第 2 步里的"系统缓存"）。</li>
+<li><code>notepad C:\Windows\System32\drivers\etc\hosts</code>：看一眼 hosts 文件（只看，不要改）。</li>
+<li><code>tracert www.baidu.com</code>：数据包经过的每一个路由器（第 6 步的逐跳转发），第一跳通常就是你家路由器。</li>
+<li><code>curl -v https://www.baidu.com -o NUL</code>（Windows 10 以上自带 curl）：输出里能看到连接 IP 和端口（TCP 建连）、TLS 握手信息、发出的 HTTP 请求头（以 &gt; 开头）和收到的响应头（以 &lt; 开头），也就是第 3、4、5、7 步。</li>
+</ol><h3>算法题</h3><div class="algo"><h4>LeetCode 560. 和为 K 的子数组　<a href="https://leetcode.cn/problems/subarray-sum-equals-k/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个整数数组 nums（可能有负数）和整数 k，统计和为 k 的<b>连续</b>子数组的个数。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">昨天学了前缀和：子数组 [j, i] 的和 = pre[i+1] - pre[j]。要让它等于 k，就是 pre[j] = pre[i+1] - k。遍历到 i 时，问题变成：<b>之前出现过多少个前缀和等于 pre[i+1] - k</b>？这和周一"两数之和"是同一个套路。</div></details>
+<details><summary>思路</summary><div class="ans">边遍历边维护当前前缀和 sum，用哈希表 cnt 记录每个前缀和出现过几次。每到一个位置，答案加上 cnt[sum - k]，然后 cnt[sum]++。初始化 cnt[0] = 1，表示"空前缀"，这样从下标 0 开始的子数组也能被统计到。<br><b>为什么不能用滑动窗口？</b>因为有负数，窗口扩大和不一定变大，无法判断该移动哪一端。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>int subarraySum(vector&lt;int&gt;&amp; nums, int k) {
+    unordered_map&lt;int, int&gt; cnt;               // 前缀和 -&gt; 出现次数
+    cnt[0] = 1;                                // 空前缀
+    int sum = 0, ans = 0;
+    for (int x : nums) {
+        sum += x;
+        auto it = cnt.find(sum - k);
+        if (it != cnt.end()) ans += it-&gt;second;
+        ++cnt[sum];                            // 先统计，后放入
+    }
+    return ans;
+}</code></pre></div><p class="cx">时间 O(n)，空间 O(n)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>前缀和 + 哈希表 = "两数之和"在前缀和数组上的版本。把这道题列入下一次工作日复习，尝试独立重写。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>按顺序说出输入网址到页面显示的主要步骤。</summary><div class="ans">解析 URL → DNS 解析 → TCP 三次握手 → TLS 握手 → 发送 HTTP 请求 → 路由器转发 → 服务器处理并返回响应 → 浏览器解析渲染，连接复用或四次挥手关闭。</div></details><details><summary>DNS 解析的查找顺序是什么？</summary><div class="ans">浏览器缓存 → 操作系统缓存和 hosts 文件 → 本地 DNS 服务器 → 根域名服务器 → 顶级域服务器 → 权威域名服务器。</div></details><details><summary>为什么恶意软件喜欢改 hosts 文件？</summary><div class="ans">hosts 文件在 DNS 解析中优先级很高，修改后可以把正常域名指向攻击者的 IP，实现劫持或屏蔽安全软件的更新。</div></details><details><summary>发往外网的数据包，链路层的目标 MAC 填谁的？怎么获得？</summary><div class="ans">填网关（路由器）的 MAC 地址，通过 ARP 协议广播查询网关 IP 对应的 MAC 获得。</div></details><details><summary>数据包经过路由器转发时，哪些地址会变，哪些不变？</summary><div class="ans">链路层的源 MAC 和目标 MAC 每一跳都会变；源 IP 和目标 IP 不变（不考虑 NAT）。</div></details><details><summary>HTTPS 和 HTTP 的区别（一句话）？</summary><div class="ans">HTTPS 是在 HTTP 和 TCP 之间加了 TLS 层，通过证书验证服务器身份并对传输数据加密。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d5-周五.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d5"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d6"><div class="no">第 6 天 · 周六</div><h2>C++ 对象模型：对象在内存里长什么样</h2><div class="meta"><span>主线 · C++</span><span>今天共 8 小时</span><span>18 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>10 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>1.5 小时</td><td>算法：除自身以外数组的乘积、最大子数组和；再关掉题解重写一遍"两数之和"</td></tr><tr><td>1 小时</td><td>安装 Visual Studio 2022 Community，勾选"使用 C++ 的桌面开发"。本周只需要它，其他工具（WDK、IDA、虚拟机）等用到的那周再装</td></tr><tr><td>2.5 小时</td><td>读讲义第 1 到 5 节，每节的代码都在 VS 里亲手跑一遍、改一改</td></tr><tr><td>1.5 小时</td><td>手写 MyString：先自己写，写完再对照参考答案</td></tr><tr><td>40 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr><tr><td>20 分钟</td><td>机动时间</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. 一个对象占多大：成员变量和内存对齐</h3><p>一个类的对象里<b>只存非静态成员变量</b>（以及后面要讲的虚指针）。成员函数不占对象空间，它们和普通函数一样放在代码段，调用时编译器偷偷把对象地址作为 <code>this</code> 传进去。静态成员变量放在数据段，所有对象共用一份。</p>
+<p>但对象大小不是成员大小的简单相加，因为有<b>内存对齐</b>：CPU 读取对齐的地址更快（有的平台不对齐甚至会出错），所以编译器会在成员之间插入填充字节。规则是：</p>
+<ul class="pts">
+<li>每个成员的起始地址必须是<b>它自身大小的整数倍</b>（int 放在 4 的倍数，double 放在 8 的倍数）</li>
+<li>整个结构体的大小必须是<b>最大成员大小的整数倍</b>（方便做数组）</li>
+</ul>
+<div class="code"><div class="t"><span>在 VS 里运行，先猜结果再看</span></div><pre><code>#include &lt;cstdio&gt;
+struct A { char c; int i; char d; };     // 1 + 3(填充) + 4 + 1 + 3(填充) = 12
+struct B { char c; char d; int i; };     // 1 + 1 + 2(填充) + 4 = 8
+struct C { double x; char c; };          // 8 + 1 + 7(填充) = 16
+struct E { };                            // 空类
+struct S { int a; static int s; void f() {} };  // 静态成员、成员函数不占空间
+int S::s = 0;
+int main() {
+    printf("%zu %zu %zu %zu %zu\n", sizeof(A), sizeof(B), sizeof(C), sizeof(E), sizeof(S));
+    // 输出: 12 8 16 1 4
+}</code></pre></div>
+<p>两个要点：</p>
+<ul class="pts">
+<li>A 和 B 成员完全一样，只是顺序不同，大小差了 4 字节。<b>按成员从大到小排列可以减少填充</b>。</li>
+<li><b>空类大小是 1</b>，不是 0。因为每个对象必须有唯一的地址，如果大小为 0，两个对象可能地址相同。</li>
+</ul><h3 style="font-size:17px">2. 虚函数是怎么实现的：虚表和虚指针</h3><p>用虚函数调用来观察对象的内存布局和运行时分派。</p>
+<p>一个类只要有虚函数，编译器就会：</p>
+<ul class="pts">
+<li>为<b>这个类</b>生成一张<b>虚函数表（vtable）</b>：一个函数指针数组，按声明顺序存放这个类的各个虚函数的地址。<b>每个类一张</b>，放在只读数据区（MSVC 放在 <code>.rdata</code> 节）。</li>
+<li>在<b>每个对象</b>的开头放一个<b>虚指针（vptr）</b>，指向它所属类的虚表。64 位下占 8 字节。</li>
+</ul>
+<div class="code"><pre><code>struct Base    { virtual void f(); virtual void g(); int a; };
+struct Derived : Base { void f() override; int b; };
+
+Derived 对象 d:                     Derived 的虚表 (只读数据区):
++-----------+                       +------------------+
+| vptr  ────┼──────────────────────→| &amp;Derived::f      |  ← 覆盖了，换成派生类的
++-----------+                       | &amp;Base::g         |  ← 没覆盖，沿用基类的
+| a         |                       +------------------+
++-----------+
+| b         |
++-----------+</code></pre></div>
+<p>调用 <code>Base* p = &amp;d; p-&gt;f();</code> 时，编译器生成的代码大致是：</p>
+<div class="code"><pre><code>vptr = *(void***)p;      // 1. 从对象开头取出 vptr
+fn   = vptr[0];          // 2. f 是第 0 个虚函数，从虚表取出函数地址
+fn(p);                   // 3. 调用，p 作为 this 传入</code></pre></div>
+<p>因为运行时才去表里查地址，所以 p 实际指向 Derived 对象时调用的就是 <code>Derived::f</code>，这就是<b>多态</b>。代价是多一次间接寻址，而且虚函数一般无法内联。</p>
+<div class="cv"><b>标准回答：</b>编译器为每个含虚函数的类生成一张虚函数表，存放虚函数地址；每个对象开头有一个虚指针指向所属类的虚表。派生类覆盖虚函数时，虚表中对应位置替换为派生类函数地址。通过基类指针调用虚函数时，先通过对象的虚指针找到虚表，再按下标取出函数地址调用，从而实现运行时多态。</div><h3 style="font-size:17px">3. 亲眼看一看虚表</h3><div class="code"><div class="t"><span>在 VS 里运行（x64）</span></div><pre><code>#include &lt;cstdio&gt;
+struct Base {
+    virtual void f() { puts("Base::f"); }
+    virtual void g() { puts("Base::g"); }
+    int a = 1;
+};
+struct Derived : Base {
+    void f() override { puts("Derived::f"); }
+    int b = 2;
+};
+int main() {
+    Derived d;
+    void** vptr = *reinterpret_cast&lt;void***&gt;(&amp;d);   // 对象开头 8 字节就是 vptr
+    using Fn = void (*)(Base*);
+    reinterpret_cast&lt;Fn&gt;(vptr[0])(&amp;d);   // 打印 Derived::f
+    reinterpret_cast&lt;Fn&gt;(vptr[1])(&amp;d);   // 打印 Base::g
+    printf("sizeof(Base)=%zu sizeof(Derived)=%zu\n", sizeof(Base), sizeof(Derived));
+    // MSVC x64 输出 16 和 24：vptr(8) + a(4) + 填充(4) = 16，再加 b 和填充 = 24
+}</code></pre></div>
+<p>这段代码直接把虚表里的地址当函数调用，<b>属于未定义行为，只用来观察原理</b>，工作中不要这样写。</p>
+<p>再做一个实验：在 <code>Derived d;</code> 下一行打断点，调试运行，在"监视"窗口输入 <code>d</code> 展开，能看到 <code>__vfptr</code>，展开它就是虚表里的两个函数地址。</p><h3 style="font-size:17px">4. 多继承和虚继承</h3><p><b>多继承</b>时，如果两个基类都有虚函数，派生类对象里会有<b>两个 vptr</b>：</p>
+<div class="code"><pre><code>struct B1 { virtual void f(); int x; };
+struct B2 { virtual void g(); int y; };
+struct D : B1, B2 { void f() override; void g() override; };
+
+D 对象:  [vptr1 → D 的虚表(B1 部分)] [x] [vptr2 → D 的虚表(B2 部分)] [y]</code></pre></div>
+<p>把 <code>D*</code> 转成 <code>B2*</code> 时，指针值会<b>往后偏移</b>到 B2 子对象的位置，所以 <code>(void*)static_cast&lt;B2*&gt;(pd) != (void*)pd</code>。通过 <code>B2*</code> 调用 <code>g()</code> 时，需要把 this 调回 D 的开头，编译器用一小段叫 <b>thunk</b> 的代码完成这个调整。</p>
+<p><b>菱形继承</b>（B、C 都继承 A，D 同时继承 B 和 C）会让 D 里有两份 A，访问 A 的成员会有二义性。用<b>虚继承</b>（<code>class B : virtual public A</code>）可以让 D 只保留一份 A，代价是对象里多一个指向虚基类偏移信息的指针，访问虚基类成员要多一次间接寻址。先能讲清楚"解决什么问题、代价是什么"即可。</p><h3 style="font-size:17px">5. 构造和析构的顺序，以及虚析构函数</h3><p><b>构造顺序</b>：虚基类 → 直接基类（按继承声明顺序）→ 成员变量（按<b>类中声明顺序</b>，不是初始化列表的顺序）→ 构造函数体。<b>析构顺序完全相反</b>。</p>
+<div class="cv"><b>常见坑：</b>初始化列表写的顺序和成员声明顺序不一致时，实际按声明顺序初始化。如果一个成员的初始化依赖另一个成员，顺序错了就会用到未初始化的值。</div>
+<p><b>为什么基类析构函数要声明为虚函数？</b></p>
+<div class="code"><pre><code>struct Base { ~Base() {} };                 // 不是虚的
+struct Derived : Base { std::string s; ~Derived() {} };
+Base* p = new Derived;
+delete p;     // 只调用 Base::~Base，Derived 的析构不会执行，s 泄漏（严格说是未定义行为）</code></pre></div>
+<p>把 <code>~Base()</code> 改成 <code>virtual ~Base()</code> 后，<code>delete p</code> 会通过虚表找到 <code>Derived::~Derived</code>，先析构派生类，再自动析构基类。<b>规则：只要一个类打算被继承并通过基类指针删除，析构函数就要是虚的。</b></p>
+<p><b>构造函数能不能是虚的？</b>不能。虚函数调用要靠 vptr，而 vptr 正是在构造函数里设置的，对象还没构造出来，没法通过虚表去找构造函数。</p>
+<p><b>在构造函数里调用虚函数会怎样？</b>不会多态。构造基类部分时，vptr 指向的是基类的虚表，所以调用的是基类版本。析构时同理。</p><h3 style="font-size:17px">6. 手写 MyString：拷贝、移动和"五法则"</h3><p>用这个练习检查：深拷贝、移动语义、赋值运算符的自赋值和异常安全。</p>
+<p><b>五法则</b>：如果一个类需要自己写析构函数（通常是因为它管理资源，比如 new 出来的内存），那它基本也需要自己写拷贝构造、拷贝赋值、移动构造、移动赋值。否则编译器生成的默认版本只会<b>浅拷贝指针</b>，两个对象指向同一块内存，析构时会重复释放。</p>
+<p><b>先自己写</b>，要求：构造、析构、拷贝构造（深拷贝）、移动构造、赋值运算符、<code>size()</code>、<code>c_str()</code>。写完再展开下面的参考答案。</p>
+<details><summary>参考答案</summary><div class="ans"><div class="code"><pre><code>#include &lt;cstring&gt;
+#include &lt;utility&gt;
+
+class MyString {
+public:
+    MyString(const char* s = "") {
+        if (!s) s = "";
+        size_ = std::strlen(s);
+        data_ = new char[size_ + 1];
+        std::memcpy(data_, s, size_ + 1);              // 连同结尾的 '\0' 一起拷贝
+    }
+    // 拷贝构造：深拷贝，自己开一块新内存
+    MyString(const MyString&amp; o) : size_(o.size_), data_(new char[o.size_ + 1]) {
+        std::memcpy(data_, o.data_, size_ + 1);
+    }
+    // 移动构造：直接"偷"走对方的内存，把对方置空
+    MyString(MyString&amp;&amp; o) noexcept : size_(o.size_), data_(o.data_) {
+        o.data_ = nullptr;
+        o.size_ = 0;
+    }
+    // 赋值：按值传参 + swap（copy-and-swap）
+    // 传左值时参数 o 由拷贝构造得到，传右值时由移动构造得到，一个函数同时实现两种赋值
+    MyString&amp; operator=(MyString o) noexcept {
+        swap(o);
+        return *this;                                  // o 带着旧数据析构
+    }
+    ~MyString() { delete[] data_; }
+
+    void swap(MyString&amp; o) noexcept {
+        std::swap(size_, o.size_);
+        std::swap(data_, o.data_);
+    }
+    size_t size() const { return size_; }
+    const char* c_str() const { return data_ ? data_ : ""; }   // 被移动后 data_ 为空
+
+private:
+    size_t size_;      // 注意声明顺序：拷贝构造的初始化列表依赖这个顺序
+    char* data_;
+};</code></pre></div>
+<p><b>延伸思考：</b></p>
+<ul>
+<li><b>为什么用 copy-and-swap？</b>自动处理自赋值（a = a 也正确），而且是强异常安全的：如果拷贝时 new 抛异常，*this 完全没被改动。</li>
+<li><b>移动构造为什么加 noexcept？</b>vector 扩容时，只有元素的移动构造是 noexcept，才会用移动而不是拷贝（否则移动到一半抛异常无法回滚）。</li>
+<li><b>传统写法</b>：<code>if (this != &amp;o) { char* p = new char[...]; memcpy; delete[] data_; data_ = p; }</code>。注意要<b>先 new 再 delete</b>，避免 new 失败后对象处于坏状态。</li>
+</ul></div></details><h3>算法题</h3><div class="algo"><h4>LeetCode 238. 除自身以外数组的乘积　<a href="https://leetcode.cn/problems/product-of-array-except-self/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个数组 nums，返回数组 answer，其中 answer[i] 等于除 nums[i] 以外所有元素的乘积。不能用除法，要求 O(n)。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">answer[i] = (i 左边所有数的乘积) × (i 右边所有数的乘积)。这和前缀和是不是很像？能不能先从左往右算一遍"前缀积"，再从右往左算一遍"后缀积"？</div></details>
+<details><summary>思路</summary><div class="ans">第一遍从左到右，answer[i] 存 nums[0..i-1] 的乘积；第二遍从右到左，用一个变量 right 累乘 nums[i+1..n-1]，乘到 answer[i] 上。除了输出数组只用 O(1) 额外空间。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>vector&lt;int&gt; productExceptSelf(vector&lt;int&gt;&amp; nums) {
+    int n = nums.size();
+    vector&lt;int&gt; ans(n, 1);
+    for (int i = 1; i &lt; n; ++i)                // 左边的乘积
+        ans[i] = ans[i - 1] * nums[i - 1];
+    int right = 1;
+    for (int i = n - 1; i &gt;= 0; --i) {         // 乘上右边的乘积
+        ans[i] *= right;
+        right *= nums[i];
+    }
+    return ans;
+}</code></pre></div><p class="cx">时间 O(n)，额外空间 O(1)（不算输出数组）。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>前缀积 + 后缀积，是前缀和思想的变形。</p></div><div class="algo"><h4>LeetCode 53. 最大子数组和　<a href="https://leetcode.cn/problems/maximum-subarray/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给一个整数数组（可能有负数），找出和最大的连续子数组，返回这个最大和。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">遍历到第 i 个数时，"以 nums[i] 结尾的最大子数组和"是多少？它只有两种可能：要么接在前面的子数组后面，要么自己单独开始。什么时候应该"另起炉灶"？</div></details>
+<details><summary>思路</summary><div class="ans">设 cur 为以当前元素结尾的最大和。cur = max(nums[i], cur + nums[i])：如果前面累积的和是负数，接上反而更小，不如从自己重新开始。过程中记录 cur 的最大值。这个方法叫 Kadane 算法，也是最简单的动态规划。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>int maxSubArray(vector&lt;int&gt;&amp; nums) {
+    int cur = nums[0], best = nums[0];
+    for (size_t i = 1; i &lt; nums.size(); ++i) {
+        cur = max(nums[i], cur + nums[i]);     // 接上前面 or 另起炉灶
+        best = max(best, cur);
+    }
+    return best;
+}</code></pre></div><p class="cx">时间 O(n)，空间 O(1)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>"以 i 结尾的最优解"是动态规划最常用的状态定义，第 11 周会大量用到。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>sizeof(struct { char c; int i; char d; }) 是多少？怎么调整成员顺序让它变小？</summary><div class="ans">12。改成 { int i; char c; char d; } 或 { char c; char d; int i; } 后是 8。原则是按成员大小从大到小排列，减少填充。</div></details><details><summary>空类的大小是多少？为什么？</summary><div class="ans">1。C++ 要求每个对象有唯一地址，大小为 0 会导致不同对象地址相同。</div></details><details><summary>讲一下虚函数的实现原理。</summary><div class="ans">编译器为每个含虚函数的类生成一张虚函数表，存放虚函数地址，放在只读数据区；每个对象开头有一个 vptr 指向所属类的虚表。派生类覆盖虚函数时，虚表对应位置换成派生类函数地址。通过基类指针调用时，取 vptr → 按下标取函数地址 → 调用，实现运行时多态。</div></details><details><summary>虚表是每个类一张还是每个对象一张？vptr 呢？</summary><div class="ans">虚表每个类一张，同类对象共享；vptr 每个对象一个。</div></details><details><summary>为什么基类析构函数要声明为虚函数？</summary><div class="ans">通过基类指针 delete 派生类对象时，如果析构不是虚的，只会调用基类析构，派生类部分的资源得不到释放（未定义行为）。声明为虚函数后会先调用派生类析构，再调用基类析构。</div></details><details><summary>构造函数可以是虚函数吗？在构造函数里调用虚函数会发生什么？</summary><div class="ans">不可以，虚函数调用依赖 vptr，而 vptr 在构造过程中才被设置。构造函数里调用虚函数不会多态，调用的是当前正在构造的那一层类的版本。</div></details><details><summary>多继承下，把派生类指针转成第二个基类的指针，指针值会变吗？</summary><div class="ans">会。第二个基类子对象不在派生类对象的开头，转换时指针要加上偏移量。通过它调用被覆盖的虚函数时，用 thunk 把 this 调回派生类对象开头。</div></details><details><summary>成员变量的初始化顺序由什么决定？</summary><div class="ans">由成员在类中的声明顺序决定，与初始化列表的书写顺序无关。</div></details><details><summary>什么是五法则？</summary><div class="ans">如果类需要自定义析构函数、拷贝构造、拷贝赋值、移动构造、移动赋值中的任意一个（通常因为管理资源），一般就需要把五个都定义好，否则默认生成的版本会浅拷贝导致重复释放等问题。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d6-周六.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d6"> 今天的内容已完成（自测题都能答出来）</label></section><section class="ch" id="d7"><div class="no">第 7 天 · 周日</div><h2>STL 底层与智能指针 + 第一次周复盘</h2><div class="meta"><span>主线 · C++</span><span>今天共 8 小时</span><span>20 张 Anki 卡片</span></div><h3>今天的安排</h3><table class="stack"><thead><tr><th>时长</th><th>做什么</th></tr></thead><tbody><tr><td>10 分钟</td><td>Anki 复习到期卡片</td></tr><tr><td>1.5 小时</td><td>算法：轮转数组、四数相加 II；再关掉题解重写"和为 K 的子数组"</td></tr><tr><td>2 小时</td><td>读讲义第 1 到 4 节，代码在 VS 里跑一遍</td></tr><tr><td>2 小时</td><td>手写 MyVector 和 SharedPtr：先自己写，再对照</td></tr><tr><td>40 分钟</td><td>写自测题答案，对照，导入今天的卡片</td></tr><tr><td>1 小时</td><td>第一次周复盘（见第 6 节）</td></tr><tr><td>30 分钟</td><td>机动时间</td></tr></tbody></table><h3>讲义</h3><h3 style="font-size:17px">1. vector：扩容机制和迭代器失效</h3><p>vector 内部就是三个指针（或一个指针加两个整数）：数据起始地址、已用元素个数 <code>size</code>、已分配容量 <code>capacity</code>。元素在内存里<b>连续存放</b>，所以随机访问是 O(1)。</p>
+<p><b>扩容过程</b>：<code>push_back</code> 时如果 size == capacity，vector 会：</p>
+<ol>
+<li>申请一块更大的新内存（MSVC 扩到原来的 <b>1.5 倍</b>，GCC 是 <b>2 倍</b>）</li>
+<li>把旧元素移动（移动构造是 noexcept 时）或拷贝到新内存</li>
+<li>析构旧元素，释放旧内存</li>
+</ol>
+<p>单次扩容是 O(n)，但因为每次按倍数增长，平均到每次 push_back 是 <b>O(1)</b>（均摊）。如果事先知道大概要放多少元素，用 <code>reserve(n)</code> 一次性分配，可以避免多次扩容。</p>
+<div class="code"><div class="t"><span>在 VS 里运行，观察 capacity 的变化</span></div><pre><code>#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; v;
+    size_t last = 0;
+    for (int i = 0; i &lt; 100; ++i) {
+        v.push_back(i);
+        if (v.capacity() != last) {
+            last = v.capacity();
+            printf("size=%zu capacity=%zu data=%p\n", v.size(), v.capacity(), (void*)v.data());
+        }
+    }
+    // MSVC 输出的 capacity: 1 2 3 4 6 9 13 19 28 42 63 94 141，每次扩容 data 地址都变了
+}</code></pre></div>
+<p><b>迭代器失效</b>（复习重点）：扩容后元素搬到了新地址，<b>所有</b>指向旧内存的迭代器、指针、引用都失效了。</p>
+<table><thead><tr><th>操作</th><th>vector 中失效的迭代器</th></tr></thead><tbody>
+<tr><td>push_back / insert 导致扩容</td><td>全部失效</td></tr>
+<tr><td>push_back / insert 未扩容</td><td>插入点及之后的失效</td></tr>
+<tr><td>erase</td><td>被删位置及之后的失效</td></tr>
+</tbody></table>
+<div class="code"><pre><code>// 错误：erase 后 it 失效，再 ++it 是未定义行为
+for (auto it = v.begin(); it != v.end(); ++it)
+    if (*it % 2 == 0) v.erase(it);
+
+// 正确：erase 返回下一个有效迭代器
+for (auto it = v.begin(); it != v.end(); )
+    if (*it % 2 == 0) it = v.erase(it);
+    else ++it;</code></pre></div><h3 style="font-size:17px">2. map 和 unordered_map</h3><table><thead><tr><th></th><th>map</th><th>unordered_map</th></tr></thead><tbody>
+<tr><td>底层</td><td><b>红黑树</b>（自平衡二叉搜索树）</td><td><b>哈希表</b>（数组 + 链表，叫"哈希桶"）</td></tr>
+<tr><td>是否有序</td><td>按 key 有序</td><td>无序</td></tr>
+<tr><td>查找/插入/删除</td><td>O(log n)</td><td>平均 O(1)，最坏 O(n)（全部冲突到一个桶）</td></tr>
+<tr><td>对 key 的要求</td><td>能比较大小（operator&lt;）</td><td>能算哈希值，能判断相等</td></tr>
+<tr><td>迭代器失效</td><td>只有被删除的元素失效</td><td>rehash 时所有迭代器失效（指针和引用不失效）</td></tr>
+</tbody></table>
+<p><b>哈希表怎么工作</b>：对 key 算出哈希值，对桶数量取模，得到桶的下标，元素挂在这个桶的链表上。不同 key 落到同一个桶叫<b>哈希冲突</b>，STL 用链表（拉链法）解决。</p>
+<p><b>负载因子</b> = 元素个数 / 桶数量，默认上限是 1.0。超过上限时会 <b>rehash</b>：开更多的桶，把所有元素重新分配，这一次是 O(n)。</p>
+<p><b>怎么选</b>：需要有序遍历或范围查找（比如"找所有大于 x 的 key"）用 map；只需要按 key 查找用 unordered_map。</p>
+<p><b>红黑树</b>不用会手写，知道它是"近似平衡的二叉搜索树，通过颜色规则保证最长路径不超过最短路径的两倍，所以操作是 O(log n)"即可。</p><h3 style="font-size:17px">3. std::string 的小字符串优化（SSO）</h3><p>如果每个短字符串都 new 一块堆内存，太慢了。所以主流实现在 string 对象内部留了一块小缓冲区（MSVC 和 GCC 是 15 个字符），短字符串直接存在对象里，不分配堆内存；超过长度才去堆上分配。这叫 <b>SSO（Small String Optimization）</b>。</p>
+<p>可以实际测量"sizeof(std::string) 是多少"：MSVC x64 Release 下是 32 字节（不同编译器和 Debug/Release 会不同，说清楚"里面有指针、长度、容量和一块小缓冲区"就够了）。</p><h3 style="font-size:17px">4. 智能指针</h3><p>智能指针用 RAII 管理堆内存：对象析构时自动释放它管理的资源，避免忘记 delete。</p>
+<p><b>unique_ptr</b>：独占所有权，不能拷贝，只能移动。大小和裸指针一样，几乎没有额外开销。<b>默认首选</b>。</p>
+<p><b>shared_ptr</b>：共享所有权，通过<b>引用计数</b>决定何时释放。内部有两个指针：</p>
+<div class="code"><pre><code>shared_ptr&lt;T&gt; sp:                     控制块 (堆上):
++-----------+                         +------------------+
+| T* ptr ───┼──→ 对象                 | 强引用计数 use    |  ← shared_ptr 个数，归零时析构对象
+| ctrl ─────┼────────────────────────→| 弱引用计数 weak   |  ← weak_ptr 个数，两者都归零时释放控制块
++-----------+                         | 删除器等          |
+                                      +------------------+</code></pre></div>
+<ul class="pts">
+<li><b>make_shared 和 new 的区别</b>：<code>make_shared&lt;T&gt;()</code> 把对象和控制块<b>一次分配</b>在一起，少一次内存分配，缓存也更友好；<code>shared_ptr&lt;T&gt;(new T)</code> 要分配两次。</li>
+<li><b>线程安全吗？</b>引用计数的增减是<b>原子操作</b>，所以多个线程各自拷贝、销毁 shared_ptr 是安全的；但<b>多个线程读写同一个 shared_ptr 对象本身</b>不安全，<b>通过它访问所指向的对象</b>也不安全，需要自己加锁。</li>
+</ul>
+<p><b>weak_ptr 和循环引用</b>（复习重点）：</p>
+<div class="code"><pre><code>struct B;
+struct A { std::shared_ptr&lt;B&gt; b; };
+struct B { std::shared_ptr&lt;A&gt; a; };     // 改成 std::weak_ptr&lt;A&gt; a; 即可解决
+
+auto a = std::make_shared&lt;A&gt;();
+auto b = std::make_shared&lt;B&gt;();
+a-&gt;b = b;
+b-&gt;a = a;
+// 函数结束时 a、b 这两个局部变量销毁，但 A 和 B 互相持有对方，
+// 引用计数都还是 1，永远不会释放 → 内存泄漏</code></pre></div>
+<p><b>weak_ptr</b> 指向对象但<b>不增加强引用计数</b>，不影响对象释放。要使用时调用 <code>lock()</code> 得到一个 shared_ptr，如果对象已经释放了就得到空指针。把循环中的一边换成 weak_ptr，就能打破循环。典型场景：父节点用 shared_ptr 持有子节点，子节点用 weak_ptr 指回父节点。</p><h3 style="font-size:17px">5. 手写 MyVector 和 SharedPtr</h3><p><b>先自己写</b>，再展开参考答案。时间有限的话，SharedPtr 优先（先弄清引用计数）。</p>
+<p><b>MyVector 要求</b>：模板类，支持 push_back、pop_back、operator[]、size、capacity，扩容时容量翻倍。进阶要求：用 <code>operator new</code> 分配原始内存 + <code>placement new</code> 构造元素，而不是 <code>new T[n]</code>（后者会对所有位置调用默认构造，而 vector 只构造已用的部分）。</p>
+<details><summary>MyVector 参考答案</summary><div class="ans"><div class="code"><pre><code>#include &lt;cstddef&gt;
+#include &lt;new&gt;
+#include &lt;utility&gt;
+
+template &lt;typename T&gt;
+class MyVector {
+public:
+    MyVector() = default;
+    ~MyVector() { clear(); ::operator delete(data_); }
+    MyVector(const MyVector&amp;) = delete;              // 本例先禁用，扩展练习时再实现
+    MyVector&amp; operator=(const MyVector&amp;) = delete;
+
+    void push_back(const T&amp; v) {
+        if (size_ == cap_) grow();
+        new (data_ + size_) T(v);                    // placement new：在已有内存上构造对象
+        ++size_;
+    }
+    void push_back(T&amp;&amp; v) {
+        if (size_ == cap_) grow();
+        new (data_ + size_) T(std::move(v));
+        ++size_;
+    }
+    void pop_back() { data_[--size_].~T(); }         // 只析构，不释放内存
+    void clear() { while (size_) pop_back(); }
+    T&amp; operator[](size_t i) { return data_[i]; }
+    size_t size() const { return size_; }
+    size_t capacity() const { return cap_; }
+
+private:
+    void grow() {
+        size_t newCap = cap_ == 0 ? 1 : cap_ * 2;
+        T* p = static_cast&lt;T*&gt;(::operator new(newCap * sizeof(T)));   // 只分配，不构造
+        for (size_t i = 0; i &lt; size_; ++i) {
+            new (p + i) T(std::move_if_noexcept(data_[i]));
+            data_[i].~T();
+        }
+        ::operator delete(data_);
+        data_ = p;
+        cap_ = newCap;
+    }
+    T* data_ = nullptr;
+    size_t size_ = 0;
+    size_t cap_ = 0;
+};</code></pre></div>
+<p><b>这个最小实现的局限：</b>① <code>v.push_back(v[0])</code> 这种参数引用自身元素的情况，扩容后引用失效，标准库会先在新内存构造新元素再搬旧元素来避免；② grow 中途如果拷贝构造抛异常，这里没有回滚；③ 没实现拷贝、迭代器。能指出这些就是加分项。</p></div></details>
+<p><b>SharedPtr 要求</b>：构造、拷贝构造、移动构造、赋值、析构、<code>use_count()</code>、<code>get()</code>、<code>*</code> 和 <code>-&gt;</code>、<code>reset()</code>，引用计数要线程安全。</p>
+<details><summary>SharedPtr 参考答案</summary><div class="ans"><div class="code"><pre><code>#include &lt;atomic&gt;
+#include &lt;utility&gt;
+
+template &lt;typename T&gt;
+class SharedPtr {
+public:
+    SharedPtr() = default;
+    explicit SharedPtr(T* p) : ptr_(p), cnt_(p ? new std::atomic&lt;long&gt;(1) : nullptr) {}
+    SharedPtr(const SharedPtr&amp; o) : ptr_(o.ptr_), cnt_(o.cnt_) {
+        if (cnt_) cnt_-&gt;fetch_add(1);                  // 原子加 1
+    }
+    SharedPtr(SharedPtr&amp;&amp; o) noexcept : ptr_(o.ptr_), cnt_(o.cnt_) {
+        o.ptr_ = nullptr;                              // 移动不改计数，只转移所有权
+        o.cnt_ = nullptr;
+    }
+    SharedPtr&amp; operator=(SharedPtr o) noexcept {       // copy-and-swap
+        swap(o);
+        return *this;
+    }
+    ~SharedPtr() { release(); }
+
+    void reset(T* p = nullptr) { SharedPtr(p).swap(*this); }
+    void swap(SharedPtr&amp; o) noexcept {
+        std::swap(ptr_, o.ptr_);
+        std::swap(cnt_, o.cnt_);
+    }
+    T&amp; operator*() const { return *ptr_; }
+    T* operator-&gt;() const { return ptr_; }
+    T* get() const { return ptr_; }
+    long use_count() const { return cnt_ ? cnt_-&gt;load() : 0; }
+
+private:
+    void release() {
+        // fetch_sub 返回减之前的值，等于 1 说明自己是最后一个
+        if (cnt_ &amp;&amp; cnt_-&gt;fetch_sub(1) == 1) {
+            delete ptr_;
+            delete cnt_;
+        }
+    }
+    T* ptr_ = nullptr;
+    std::atomic&lt;long&gt;* cnt_ = nullptr;
+};</code></pre></div>
+<p><b>延伸练习：</b>① 构造函数里 <code>new atomic</code> 失败抛异常时 p 会泄漏，标准库会在这种情况下 delete p；② 这里没有弱引用计数，所以不支持 weak_ptr；③ 为什么用 <code>fetch_sub(1) == 1</code> 而不是先减再读：先减再读两步之间别的线程可能也减了，会导致两个线程都以为自己不是最后一个，或者都以为是。</p></div></details><h3 style="font-size:17px">6. 第一次周复盘（1 小时）</h3><p>这是防遗忘机制里最重要的一环，第一次做认真一点，以后每周日照这个流程：</p>
+<ol>
+<li><b>默写框架（20 分钟）</b>：合上所有资料，拿一张白纸，写出本周学过的知识点框架：进程（定义、地址空间、PCB、五状态）、线程（共享/独有、对比、模型）、上下文切换（内容、时机、为什么线程便宜）、网络分层、URL 全过程、对象模型、STL、智能指针。想不起来的地方空着。</li>
+<li><b>对照补漏（15 分钟）</b>：打开讲义对照，把空着的和写错的用红笔补上。红色部分就是你的薄弱点。</li>
+<li><b>算法重做（20 分钟）</b>：本周做得最吃力的 2 道题，关掉题解重写。</li>
+<li><b>记录（5 分钟）</b>：写下本周卡住的问题和下次验证方法。</li>
+</ol><h3>算法题</h3><div class="algo"><h4>LeetCode 189. 轮转数组　<a href="https://leetcode.cn/problems/rotate-array/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>把数组向右轮转 k 个位置。例如 [1,2,3,4,5,6,7]，k=3，结果是 [5,6,7,1,2,3,4]。要求原地、O(1) 额外空间。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">用额外数组很简单：新位置是 (i+k) % n。要原地做，可以观察：结果是把原数组"后 k 个"挪到前面。有没有办法用几次<b>翻转</b>做到？先把整个数组翻转一次看看。</div></details>
+<details><summary>思路</summary><div class="ans">三次翻转：先翻转整个数组 → [7,6,5,4,3,2,1]；再翻转前 k 个 → [5,6,7,4,3,2,1]；再翻转剩下的 → [5,6,7,1,2,3,4]。注意 k 可能大于 n，先 k %= n。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>void rotate(vector&lt;int&gt;&amp; nums, int k) {
+    int n = nums.size();
+    k %= n;                                    // k 可能比 n 大
+    reverse(nums.begin(), nums.end());
+    reverse(nums.begin(), nums.begin() + k);
+    reverse(nums.begin() + k, nums.end());
+}</code></pre></div><p class="cx">时间 O(n)，空间 O(1)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>三次翻转实现轮转，下周的字符串题（翻转单词）也会用到。</p></div><div class="algo"><h4>LeetCode 454. 四数相加 II　<a href="https://leetcode.cn/problems/4sum-ii/" target="_blank" rel="noopener">去力扣做题 ↗</a></h4>
+<p>给四个长度都为 n 的整数数组 A、B、C、D，统计有多少个下标组合 (i,j,k,l) 满足 A[i]+B[j]+C[k]+D[l] == 0。</p>
+<p style="font-size:14px;color:var(--mut)">做法：先自己想 15 分钟。没思路就展开"提示"，再想 10 分钟。还不行再看"思路"，看懂后关掉，自己写出来提交。</p>
+<details><summary>提示</summary><div class="ans">四层循环是 O(n⁴)。能不能把四个数组分成两组，变成"两数之和"？A+B 的所有和有 n² 个，C+D 的所有和也有 n² 个。</div></details>
+<details><summary>思路</summary><div class="ans">先用哈希表统计 A[i]+B[j] 每个和出现的次数（O(n²)）。再遍历 C[k]+D[l]，看哈希表里有多少个 -(C[k]+D[l])，累加到答案。</div></details>
+<details><summary>参考解答</summary><div class="ans"><div class="code"><div class="t"><span>参考解答（C++）</span><button type="button" class="cp">复制</button></div><pre><code>int fourSumCount(vector&lt;int&gt;&amp; A, vector&lt;int&gt;&amp; B, vector&lt;int&gt;&amp; C, vector&lt;int&gt;&amp; D) {
+    unordered_map&lt;int, int&gt; cnt;               // A+B 的和 -&gt; 次数
+    for (int a : A) for (int b : B) ++cnt[a + b];
+    int ans = 0;
+    for (int c : C) for (int d : D) {
+        auto it = cnt.find(-(c + d));
+        if (it != cnt.end()) ans += it-&gt;second;
+    }
+    return ans;
+}</code></pre></div><p class="cx">时间 O(n²)，空间 O(n²)。</p></div></details>
+<p style="margin:10px 0 0"><b>本题套路：</b>"分组 + 哈希表"把多数之和降维成两数之和。本周所有哈希题都是这个思路：<b>用空间换时间，把"往回找"变成 O(1) 查表</b>。</p></div><h3>自测题（合上讲义，先在纸上写答案，再展开对照）</h3><div class="quiz"><details><summary>vector 扩容的过程是怎样的？为什么 push_back 是均摊 O(1)？</summary><div class="ans">容量不够时申请更大的内存（MSVC 1.5 倍、GCC 2 倍），把旧元素移动或拷贝过去，析构旧元素、释放旧内存。因为按倍数增长，n 次 push_back 的总搬运次数是 O(n)，平均每次 O(1)。</div></details><details><summary>vector 的哪些操作会导致迭代器失效？</summary><div class="ans">导致扩容的插入使所有迭代器失效；未扩容的插入使插入点及之后的失效；erase 使被删位置及之后的失效。</div></details><details><summary>怎么在遍历 vector 时安全地删除元素？</summary><div class="ans">使用 erase 的返回值：it = v.erase(it)，不删除时才 ++it。或者用 erase-remove 惯用法。</div></details><details><summary>map 和 unordered_map 的区别？分别什么时候用？</summary><div class="ans">map 基于红黑树，有序，操作 O(log n)；unordered_map 基于哈希表，无序，平均 O(1)、最坏 O(n)。需要有序或范围查询用 map，只需按 key 查找用 unordered_map。</div></details><details><summary>什么是 rehash？什么时候发生？</summary><div class="ans">当元素个数/桶数量（负载因子）超过上限（默认 1.0）时，哈希表扩大桶数量并把所有元素重新分配到新桶，耗时 O(n)，所有迭代器失效。</div></details><details><summary>shared_ptr 的控制块里有什么？make_shared 有什么好处？</summary><div class="ans">强引用计数、弱引用计数、删除器等。make_shared 把对象和控制块一次分配，少一次内存分配，内存局部性更好。</div></details><details><summary>shared_ptr 是线程安全的吗？</summary><div class="ans">引用计数的增减是原子的，多个线程分别拷贝/销毁各自的 shared_ptr 是安全的；但多线程读写同一个 shared_ptr 对象，以及访问它指向的对象，都不是线程安全的。</div></details><details><summary>什么是循环引用？怎么解决？</summary><div class="ans">两个对象用 shared_ptr 互相持有，引用计数永远不会归零，导致内存泄漏。把其中一方改成 weak_ptr，它不增加强引用计数。</div></details><details><summary>什么是 SSO？</summary><div class="ans">小字符串优化：std::string 内部有一块小缓冲区，短字符串直接存在对象内部，不分配堆内存。</div></details></div><div class="send"><b>自我检查：</b>合上讲义复述一遍，再对照参考答案。把遗漏的步骤和仍有疑问的地方写进学习记录。<br>然后在 Anki 里导入今天的卡片文件 <code style="background:#333;color:#fff">第1周-d7-周日.csv</code>。</div><label class="mark"><input type="checkbox" data-done="d7"> 今天的内容已完成（自测题都能答出来）</label></section>
+</main>
+<script>
+const KEY="windows-study-week1";
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const ids=['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'];
+const nav=document.getElementById("toc"),main=document.getElementById("main");
+document.querySelectorAll("[data-done]").forEach(i=>{i.checked=!!done[i.dataset.done]});
+function sync(){const n=ids.filter(i=>done[i]).length;document.getElementById("pct").textContent=n+"/"+ids.length;document.getElementById("bar").style.width=(n/ids.length*100)+"%";nav.querySelectorAll("a").forEach(a=>a.classList.toggle("done",!!done[a.dataset.id]))}
+main.addEventListener("change",e=>{const id=e.target.dataset.done;if(!id)return;done[id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){}sync()});
+main.addEventListener("click",e=>{const b=e.target.closest("button.cp");if(!b)return;const t=b.closest(".code").querySelector("pre").innerText;const ok=()=>{b.textContent="已复制";setTimeout(()=>b.textContent="复制",1500)};try{navigator.clipboard.writeText(t).then(ok,()=>{b.textContent="请手动选择"})}catch(_){b.textContent="请手动选择"}});
+sync();
+</script>
+</body>
+</html>

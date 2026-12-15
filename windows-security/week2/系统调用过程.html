@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统调用单步演示</title>
+<meta name="claude:search" content="一个可以逐步点击的 Windows 系统调用演示：以 ReadFile 为例，从用户程序一路经过 kernel32、kernelbase、ntdll，执行 syscall 进入内核，再返回。左边是调用层次图，右边是 CPU 寄存器面板，实时显示特权级、RIP、RSP、RAX、CR3 的变化。底部有自测题。类似调试器单步执行的教学动画。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#555,#a8a8a8);--line:light-dark(#000,#f2f2f2);--mint:#b8f5d0;--mintink:light-dark(#000,#b8f5d0);--field:light-dark(#b8f5d0,#0f2a1c);--k:light-dark(#000,#b8f5d0);--kbg:light-dark(#111,#0f2a1c);--soft:light-dark(#f2f2f2,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",Inter,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.lead{color:var(--mute);max-width:66ch;margin:10px 0 0}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stack{border:2px solid var(--line)}
+.layer{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line);transition:background .2s}
+.layer:last-child{border-bottom:0}
+.layer b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700}
+.layer small{color:var(--mute);font-size:13px;text-align:right}
+.layer.on{background:var(--mint);color:#000}
+.layer.on small{color:#000}
+.layer.k{background:var(--soft)}
+.layer.k.on{background:var(--mint)}
+.ring{display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+.ring span{flex:1;border-top:2px dashed currentColor}
+.cpu{background:var(--field);padding:18px;display:grid;gap:10px;align-content:start}
+.cpu h3{margin:0;font:700 18px "Space Grotesk",Inter,sans-serif}
+.reg{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid light-dark(#0002,#fff2)}
+.reg code{font:600 14px ui-monospace,Consolas,monospace}
+.reg div{font-size:15px}
+.reg.chg div{font-weight:700}
+.reg.chg div::after{content:"  ← 变了";color:light-dark(#0a6b3a,#b8f5d0);font-weight:600;font-size:13px}
+.cpl{display:flex;gap:8px}
+.cpl i{flex:1;text-align:center;font-style:normal;padding:8px;border:2px solid currentColor;font:700 16px "Space Grotesk",Inter,sans-serif}
+.cpl i.on{background:var(--ink);color:var(--bg)}
+.as{display:grid;grid-template-rows:auto auto;border:2px solid currentColor;font-size:13px}
+.as div{padding:6px 10px;display:flex;justify-content:space-between}
+.as div:first-child{border-bottom:2px solid currentColor}
+.as .on{background:var(--ink);color:var(--bg);font-weight:700}
+.explain{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.explain{grid-template-columns:minmax(0,1fr)}}
+.step{font:700 14px "Space Grotesk",Inter,sans-serif;color:var(--mute)}
+.explain h2{margin:4px 0 10px}
+.explain p{margin:0 0 10px;max-width:66ch}
+pre{overflow-x:auto;margin:0;background:var(--kbg);color:#f2f2f2;padding:14px;font:14px/1.6 ui-monospace,Consolas,monospace}
+pre .hl{background:var(--mint);color:#000;display:inline-block;padding:0 4px}
+.nav{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+button{font:600 16px Inter,"PingFang SC",sans-serif;min-height:44px;padding:0 20px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid #1a8f55;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:4px;flex:1;min-width:160px}
+.dots i{flex:1;height:8px;background:var(--soft);border:1px solid var(--ink)}
+.dots i.done{background:var(--ink)}
+.dots i.cur{background:var(--mint)}
+.keys{color:var(--mute);font-size:13px}
+.quiz{background:var(--soft)}
+.q{border-top:2px solid var(--ink);padding:14px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.q .a{display:none;margin:8px 0 0;max-width:70ch}
+.q.open .a{display:block}
+.q button{min-height:40px;font-size:14px;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>一次 ReadFile 是怎么进内核的</h1>
+<p class="lead">点"下一步"像调试器一样单步走。左边看现在执行到哪一层，右边看 CPU 里哪些东西变了。注意观察：<b>CR3 和线程从头到尾都没变</b>。</p>
+
+<div class="stage">
+  <div>
+    <div class="stack" id="stack"></div>
+  </div>
+  <div class="cpu">
+    <h3>CPU 状态</h3>
+    <div class="cpl" id="cpl"><i>Ring 3 用户态</i><i>Ring 0 内核态</i></div>
+    <div id="regs"></div>
+    <div class="as" id="as"><div><span>内核空间（高地址，所有进程共享）</span><span></span></div><div><span>用户空间（本进程自己的）</span><span></span></div></div>
+  </div>
+</div>
+
+<div class="explain">
+  <div>
+    <div class="step" id="stepn"></div>
+    <h2 id="title"></h2>
+    <div id="text"></div>
+  </div>
+  <div><pre id="code"></pre></div>
+</div>
+
+<div class="nav">
+  <button id="prev">上一步</button>
+  <button id="next" class="main">下一步</button>
+  <div class="dots" id="dots"></div>
+  <span class="keys">键盘 ← → 也可以</span>
+</div>
+</div></section>
+
+<section class="band quiz"><div class="wrap">
+<h2>走完一遍后自测</h2>
+<div id="quiz"></div>
+</div></section>
+
+<script>
+{
+const L=[
+ {id:'app',n:'你的程序 main',d:'test.exe',k:0},
+ {id:'k32',n:'kernel32!ReadFile',d:'kernel32.dll',k:0},
+ {id:'kb',n:'kernelbase!ReadFile',d:'kernelbase.dll',k:0},
+ {id:'nt',n:'ntdll!NtReadFile',d:'ntdll.dll · 用户态最后一层',k:0},
+ {id:'ring'},
+ {id:'ki',n:'KiSystemCall64',d:'ntoskrnl.exe · 系统调用总入口',k:1},
+ {id:'ssdt',n:'SSDT 系统服务表',d:'编号 → 内核函数地址',k:1},
+ {id:'knt',n:'nt!NtReadFile',d:'ntoskrnl.exe · 真正干活',k:1},
+ {id:'io',n:'I/O 管理器 → 文件系统驱动 → 磁盘驱动',d:'.sys 驱动',k:1}
+];
+const R=['RIP','RSP','RAX','CR3','线程'];
+const S=[
+ {at:'app',r:3,v:['test.exe 里 call ReadFile 那一行','用户栈','—','进程 A 的页表','T1'],t:'你的代码调用 ReadFile',
+  x:['程序在用户态（Ring 3）运行，RIP 指向你自己 exe 的代码段。','ReadFile 不是你写的，它在 kernel32.dll 里。这些 DLL 在进程启动时就被映射进了你的地址空间（第 1 周学的）。'],
+  c:'<span class="hl">call  ReadFile</span>          ; 你的 main'},
+ {at:'k32',r:3,v:['kernel32!ReadFile','用户栈','—','进程 A 的页表','T1'],t:'kernel32：只是转一手',
+  x:['kernel32 里的 ReadFile 几乎什么都不做，直接跳到 kernelbase.dll。','这是历史原因：Windows 把大部分实现搬到了 kernelbase，kernel32 留着是为了兼容老程序。'],
+  c:'<span class="hl">jmp   kernelbase!ReadFile</span>'},
+ {at:'kb',r:3,v:['kernelbase!ReadFile','用户栈','—','进程 A 的页表','T1'],t:'kernelbase：整理参数',
+  x:['把 Win32 风格的参数整理成内核要的格式，然后调用 ntdll 里的 NtReadFile。','返回时它还会负责把内核的状态码转换成 TRUE/FALSE，并设置 GetLastError 的错误码（存在 TEB 里）。'],
+  c:'; 整理参数 ...\n<span class="hl">call  ntdll!NtReadFile</span>'},
+ {at:'nt',r:3,v:['ntdll!NtReadFile','用户栈','6（系统调用号）','进程 A 的页表','T1'],ch:[2],t:'ntdll：把编号放进 eax',
+  x:['ntdll 是用户态的最后一层，所有系统调用都从这里进内核。','它只做两件事：把系统调用号放进 eax（这里假设是 6，真实数字随 Windows 版本变），然后执行 syscall。','r10 保存第一个参数，因为 syscall 指令会占用 rcx。'],
+  c:'mov   r10, rcx\n<span class="hl">mov   eax, 6</span>          ; 系统调用号\nsyscall\nret'},
+ {at:'ki',r:0,v:['KiSystemCall64（来自 MSR）','还是用户栈！','6','进程 A 的页表','T1'],ch:[0],t:'syscall：一条指令切到 Ring 0',
+  x:['CPU 硬件做了三件事：把返回地址存进 rcx、把 RFLAGS 存进 r11、<b>把特权级切到 Ring 0</b>，然后跳到 KiSystemCall64。','跳去哪里不是用户决定的，是内核开机时写进 CPU 专用寄存器（MSR）的地址。用户程序只能"敲门"，不能决定进门后去哪。','注意：CR3 没变，线程也没变。'],
+  c:'syscall               ; ← 刚执行完\n<span class="hl">; 现在在 KiSystemCall64，Ring 0</span>'},
+ {at:'ki',r:0,v:['KiSystemCall64','线程 T1 的内核栈','6','进程 A 的页表','T1'],ch:[1],t:'换到内核栈，保存用户现场',
+  x:['刚进来时 RSP 还指着用户栈，内核不能信任它（用户可以把它指向任何地方），所以第一件事是换到这个线程自己的<b>内核栈</b>。','每个线程都有一个用户栈和一个内核栈。','然后把用户态的寄存器保存起来（叫陷阱帧），回去时要原样恢复。'],
+  c:'swapgs\n<span class="hl">mov   rsp, 内核栈</span>\n; 保存用户寄存器（陷阱帧）'},
+ {at:'ssdt',r:0,v:['KiSystemCall64','线程 T1 的内核栈','6','进程 A 的页表','T1'],t:'用编号查 SSDT',
+  x:['内核里有一张表叫 SSDT（系统服务描述符表）：下标是系统调用号，内容是内核函数的地址。','用 eax 里的 6 去查，就找到了内核里的 NtReadFile。'],
+  c:'SSDT[5] → NtCreateEvent\n<span class="hl">SSDT[6] → NtReadFile</span>\nSSDT[7] → ...'},
+ {at:'knt',r:0,v:['nt!NtReadFile','线程 T1 的内核栈','6','进程 A 的页表','T1'],t:'检查参数和权限',
+  x:['内核<b>绝不信任</b>用户传来的东西：','1. 用户给的缓冲区指针必须在用户空间。否则攻击者传一个内核地址进来，就能骗内核往它自己的内存里写数据。','2. 文件句柄要在本进程的句柄表里查到，并且打开时申请了读权限。'],
+  c:'ProbeForWrite(buf)    ; 缓冲区在用户空间吗？\nObReferenceObjectByHandle(h)\n                      ; 句柄有效、有读权限吗？'},
+ {at:'io',r:0,v:['驱动代码','线程 T1 的内核栈','6','进程 A 的页表','T1'],t:'交给驱动去读，可能要等',
+  x:['I/O 管理器把请求交给文件系统驱动，再交给磁盘驱动。','如果数据不在缓存里要等磁盘，线程 T1 就<b>阻塞</b>，CPU 切去跑别的线程（这才是第 1 周讲的上下文切换）。数据到了，T1 回到就绪，再被调度。','读到的数据拷进用户给的缓冲区。'],
+  c:'IoCallDriver(...)\n; 等磁盘 → T1 阻塞 → 切去跑别的线程\n; 数据到了 → T1 就绪 → 被调度回来\n<span class="hl">拷贝数据到用户缓冲区</span>'},
+ {at:'ki',r:0,v:['KiSystemCall64','用户栈','0（STATUS_SUCCESS）','进程 A 的页表','T1'],ch:[1,2],t:'准备返回：结果放进 rax',
+  x:['内核函数的返回值（NTSTATUS 状态码，0 表示成功）放进 rax。','恢复之前保存的用户寄存器，RSP 换回用户栈。'],
+  c:'mov   rax, 0          ; STATUS_SUCCESS\n<span class="hl">; 恢复用户寄存器，换回用户栈</span>\nswapgs\nsysret'},
+ {at:'nt',r:3,v:['ntdll，syscall 的下一行','用户栈','0（STATUS_SUCCESS）','进程 A 的页表','T1'],ch:[0],t:'sysret：回到 Ring 3',
+  x:['sysret 指令把特权级切回 Ring 3，RIP 恢复成 rcx 里存的返回地址，也就是 ntdll 里 syscall 的下一行。','对用户态来说，syscall 这一条指令"执行完了"，结果已经在 rax 里。用调试器单步时，你在 syscall 上按 F11 会直接到 ret，中间全部看不到。'],
+  c:'syscall\n<span class="hl">ret                   ; ← 回到这里</span>'},
+ {at:'app',r:3,v:['test.exe，ReadFile 的下一行','用户栈','TRUE','进程 A 的页表','T1'],ch:[0,2],t:'一路返回到你的代码',
+  x:['ntdll → kernelbase（把 NTSTATUS 转成 TRUE/FALSE，失败时 SetLastError）→ kernel32 → 你的 main。','<b>回顾全程：</b>特权级变了两次，RSP 换了栈，但 <b>CR3 一次都没变</b>，<b>始终是同一个线程</b>。这就是系统调用比进程切换便宜的原因：不换页表，TLB 不失效。'],
+  c:'call  ReadFile\n<span class="hl">; 返回值 TRUE，buf 里有数据了</span>'}
+];
+const Q=[
+ ['所有系统调用都从哪个 DLL 进入内核？用的是哪条指令？','ntdll.dll，syscall 指令。eax 里放系统调用号。'],
+ ['syscall 之后 CPU 跳到哪里，是谁决定的？为什么这样安全？','跳到 KiSystemCall64，地址是内核开机时写进 CPU 的 MSR 寄存器的。用户只能触发 syscall，不能决定进内核后从哪开始执行，所以没法跳到内核的任意位置。'],
+ ['进内核后为什么第一件事是换栈？','用户栈由用户控制，可能被指向任何地方，内核不能信任，所以换到这个线程自己的内核栈。每个线程都有用户栈和内核栈各一个。'],
+ ['内核怎么从编号找到要执行的函数？','用 eax 里的系统调用号查 SSDT（系统服务表），表里存着编号对应的内核函数地址。'],
+ ['为什么内核必须检查用户传进来的指针？','如果不检查，攻击者可以传一个内核地址当"缓冲区"，内核就会把数据写进自己的内存，相当于用户借内核之手改内核，提权漏洞。'],
+ ['整个过程中哪些东西变了，哪些没变？由此说明为什么系统调用比进程切换便宜。','变了：特权级（3→0→3）、RIP、RSP（用户栈→内核栈→用户栈）、RAX。没变：CR3（页表）和线程。不换页表，TLB 不失效，所以比进程切换便宜。']
+];
+const $=id=>document.getElementById(id);
+let i=0;
+$('dots').innerHTML=S.map(()=>'<i></i>').join('');
+$('quiz').innerHTML=Q.map((q,n)=>`<div class="q" id="q${n}"><p>${n+1}. ${q[0]}</p><button data-q="${n}">看答案</button><p class="a">${q[1]}</p></div>`).join('');
+function draw(){
+ const s=S[i];
+ $('stack').innerHTML=L.map(l=>l.id==='ring'?'<div class="ring">Ring 3 用户态<span></span>Ring 0 内核态</div>':`<div class="layer${l.k?' k':''}${l.id===s.at?' on':''}"><b>${l.n}</b><small>${l.d}</small></div>`).join('');
+ [...$('cpl').children].forEach((e,n)=>e.classList.toggle('on',(n===0)===(s.r===3)));
+ $('regs').innerHTML=R.map((r,n)=>`<div class="reg${(s.ch||[]).includes(n)?' chg':''}"><code>${r}</code><div>${s.v[n]}</div></div>`).join('');
+ const a=$('as').children;a[0].className=s.r===0?'on':'';a[1].className=s.r===3?'on':'';
+ a[0].lastChild.textContent=s.r===0?'← 正在这里执行':'';a[1].lastChild.textContent=s.r===3?'← 正在这里执行':'';
+ $('stepn').textContent=`第 ${i+1} 步 / 共 ${S.length} 步`;
+ $('title').textContent=s.t;
+ $('text').innerHTML=s.x.map(p=>`<p>${p}</p>`).join('');
+ $('code').innerHTML=s.c;
+ [...$('dots').children].forEach((d,n)=>d.className=n<i?'done':n===i?'cur':'');
+ $('prev').disabled=i===0;$('next').disabled=i===S.length-1;
+}
+$('prev').onclick=()=>{if(i>0){i--;draw()}};
+$('next').onclick=()=>{if(i<S.length-1){i++;draw()}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const q=$('q'+b.dataset.q);q.classList.toggle('open');b.textContent=q.classList.contains('open')?'收起':'看答案'});
+draw();
+}
+</script>
+</body>
+</html>
